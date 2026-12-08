@@ -73,6 +73,11 @@ E-Voucher Wizard and the mobile E-Voucher page — by porting it into SLFL's sel
   still unavailable).
 - 2026-12-08 TEST (slfpl.local): before_install blocks without slcpl_erpnext_app, passes with CI=true;
   pre-commit all hooks pass on changed files; bench build PASS; API e2e 17/17 PASS.
+- 2026-12-08 COMMIT: 0dd42c1 "fix: make PR checks pass (CI runner, pre-commit formatting)".
+- 2026-12-08 ISSUE→FIX: checks still red. Linters runs pre-commit --all-files and failed on the
+  existing AI-001 Bulk Milestone files (UP038 + prettier; fixed on feature/AI-001 in Aug, never on
+  main) → formatted, isinstance(value, int | float). CI/Server: frappe version-15 (15.130.1) now
+  requires Python >= 3.11 → ci.yml python-version 3.11. pre-commit --all-files: all hooks pass.
 
 ## Open items
 - Configure E-Voucher Approvers, item flags and user roles on SLFL.
