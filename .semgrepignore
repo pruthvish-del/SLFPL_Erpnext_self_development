@@ -1,0 +1,6 @@
+# Semgrep (Linters workflow) scans app code only.
+:include .gitignore
+node_modules/
+frappe-semgrep-rules/
+# Feature docs and their test scripts are not app code.
+docs/
