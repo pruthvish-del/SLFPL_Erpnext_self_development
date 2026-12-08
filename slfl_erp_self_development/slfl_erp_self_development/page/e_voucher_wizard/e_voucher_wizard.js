@@ -631,7 +631,7 @@ class EVoucherWizard {
 
 		const $cards = $(`<div class="evw-type-cards"></div>`).appendTo($b);
 		types.forEach((type) => {
-			const copy = EVW_TYPE_COPY[type] || { desc: __("") };
+			const copy = EVW_TYPE_COPY[type] || { desc: "" };
 			const selected = this.state.order_type === type ? "evw-selected" : "";
 			const $card = $(`<div class="evw-type-card ${selected}" tabindex="0" role="radio">
 				<div class="evw-type-card-title">${frappe.utils.escape_html(type)}</div>

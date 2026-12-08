@@ -106,7 +106,7 @@ def get_bell_notifications():
 
 
 @frappe.whitelist(methods=["POST"])
-def mark_bell_notifications_read(name=None):
+def mark_bell_notifications_read(name: str | None = None):
 	"""Mark one (`name`) or all of the session user's E-Voucher notifications read.
 	All means every unread one, not only the 20 the bell has loaded. Other ERP
 	notifications are left alone (Frappe's mark_all_as_read would clear them too)."""

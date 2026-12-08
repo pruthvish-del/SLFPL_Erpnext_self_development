@@ -78,6 +78,19 @@ E-Voucher Wizard and the mobile E-Voucher page — by porting it into SLFL's sel
   existing AI-001 Bulk Milestone files (UP038 + prettier; fixed on feature/AI-001 in Aug, never on
   main) → formatted, isinstance(value, int | float). CI/Server: frappe version-15 (15.130.1) now
   requires Python >= 3.11 → ci.yml python-version 3.11. pre-commit --all-files: all hooks pass.
+- 2026-12-08 ISSUE→FIX: Linters' pre-commit passed, then semgrep (frappe/semgrep-rules) blocked 44
+  findings: missing-argument-type-hint on every whitelisted E-Voucher API (33), one __("") in the
+  wizard JS, and production rules (set_user, globals) on the test script in docs/. Fixed: type hints on
+  all whitelisted args (str / str | None; payload str | dict; item_codes str | list; total_amount
+  float | str | None — browser args arrive form-encoded as strings, Frappe checks hints with pydantic
+  in requests); __("") → ""; .semgrepignore excludes docs/. Bulk Milestone files formatted
+  (UP038 + prettier) so pre-commit --all-files passes (commit 5ecd65a).
+- 2026-12-08 TEST: local semgrep with the same rules — only the 12 existing Bulk Milestone findings
+  remain (on main already, not reported by the PR's diff-aware scan); pre-commit --all-files PASS;
+  API e2e with type checks enforced (flags.in_test, string args) 17/17 PASS.
+- 2026-12-08 ISSUE: ci.yml python-version 3.11 (frappe version-15 now needs >= 3.11) is committed
+  locally only: GitHub refuses workflow-file pushes from the sakshath-slcpl token without the
+  `workflow` scope. Until it is pushed, CI / Server keeps failing at frappe install.
 
 ## Open items
 - Configure E-Voucher Approvers, item flags and user roles on SLFL.

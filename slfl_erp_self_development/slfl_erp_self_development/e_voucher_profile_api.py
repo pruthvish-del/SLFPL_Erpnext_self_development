@@ -68,7 +68,13 @@ def get_my_profile():
 
 
 @frappe.whitelist(methods=["POST"])
-def update_my_profile(first_name=None, middle_name=None, last_name=None, mobile_no=None, phone=None):
+def update_my_profile(
+	first_name: str | None = None,
+	middle_name: str | None = None,
+	last_name: str | None = None,
+	mobile_no: str | None = None,
+	phone: str | None = None,
+):
 	user = _current_user()
 	values = {
 		"first_name": first_name,

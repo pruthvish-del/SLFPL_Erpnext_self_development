@@ -104,7 +104,12 @@ def get_dashboard_context():
 
 
 @frappe.whitelist()
-def get_my_vouchers(search=None, status=None, from_date=None, to_date=None):
+def get_my_vouchers(
+	search: str | None = None,
+	status: str | None = None,
+	from_date: str | None = None,
+	to_date: str | None = None,
+):
 	"""E-Vouchers created by the current user, for the 'My Vouchers' view.
 
 	Filtered explicitly by `owner` (not just left to DocType permissions) so the
@@ -147,7 +152,7 @@ REVIEW_STATUS_FILTERS = {
 
 
 @frappe.whitelist()
-def get_vouchers_to_review(search=None, status=None):
+def get_vouchers_to_review(search: str | None = None, status: str | None = None):
 	"""E-Vouchers assigned to the current user as approver, for the 'Vouchers to Review' view.
 
 	`status` follows the stat tiles (counted the same way in `get_voucher_stats`):
@@ -220,7 +225,7 @@ STAT_STATES = {"Approved": "approved", "Sent for Approval": "pending", "Rejected
 
 
 @frappe.whitelist()
-def get_voucher_stats(kind):
+def get_voucher_stats(kind: str):
 	"""Counts (never rows) for the stat tiles above each dashboard list.
 
 	Scoped exactly like the list it sits on; nothing here decides eligibility:
@@ -267,7 +272,7 @@ def get_voucher_stats(kind):
 
 
 @frappe.whitelist()
-def get_e_voucher_display_names(voucher):
+def get_e_voucher_display_names(voucher: str):
 	"""Readable names for the IDs a voucher links to (display only).
 
 	`employee` / `actual_supplier` link to Supplier and `approver` to E-Voucher Approver;
@@ -313,7 +318,7 @@ def _comment_text(content):
 
 
 @frappe.whitelist()
-def get_e_voucher_timeline(voucher):
+def get_e_voucher_timeline(voucher: str):
 	"""Who created, sent, approved or rejected a voucher, and when — oldest first.
 
 	Built only from what Frappe already records; there is no separate audit log:

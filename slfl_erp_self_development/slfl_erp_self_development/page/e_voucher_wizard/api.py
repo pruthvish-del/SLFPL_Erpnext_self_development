@@ -101,7 +101,7 @@ def _selectable_branches(user=None):
 
 
 @frappe.whitelist(methods=["POST"])
-def set_session_branch(branch):
+def set_session_branch(branch: str):
 	"""Sets the user's own branch default (what Desk's Session Defaults dialog sets),
 	but only to a branch from _selectable_branches. Returns the refreshed bootstrap."""
 	if not branch or branch not in _selectable_branches():
@@ -188,7 +188,7 @@ def _get_review_approver(doc):
 
 
 @frappe.whitelist()
-def can_review_e_voucher(voucher):
+def can_review_e_voucher(voucher: str):
 	"""Non-throwing check used by the form to decide between redirecting to the review
 	step and staying on the normal form."""
 	if not voucher or not frappe.db.exists("E-Voucher", voucher):
@@ -211,7 +211,7 @@ def can_review_e_voucher(voucher):
 
 
 @frappe.whitelist()
-def get_e_voucher_for_review(voucher):
+def get_e_voucher_for_review(voucher: str):
 	if not voucher:
 		frappe.throw(_("E-Voucher is required."))
 
@@ -275,7 +275,9 @@ def get_e_voucher_for_review(voucher):
 
 
 @frappe.whitelist(methods=["POST"])
-def submit_review_decision(voucher, decision, modified=None, request_id=None):
+def submit_review_decision(
+	voucher: str, decision: str, modified: str | None = None, request_id: str | None = None
+):
 	if not voucher:
 		frappe.throw(_("E-Voucher is required."))
 
@@ -346,7 +348,7 @@ def submit_review_decision(voucher, decision, modified=None, request_id=None):
 
 
 @frappe.whitelist()
-def get_only_address(supplier):
+def get_only_address(supplier: str):
 	"""The supplier's address when it has exactly one, else None (the user then picks).
 
 	Counts the same addresses the Address field's dropdown offers (slcpl_erpnext_app
@@ -375,7 +377,7 @@ def get_only_address(supplier):
 
 
 @frappe.whitelist()
-def get_address_preview(address):
+def get_address_preview(address: str):
 	if not address:
 		return ""
 
@@ -399,7 +401,7 @@ def get_address_preview(address):
 
 
 @frappe.whitelist()
-def get_allocation_preview(doctype, name):
+def get_allocation_preview(doctype: str, name: str):
 	if doctype not in ALLOWED_ALLOCATION_PREVIEW_FIELDS:
 		frappe.throw(_("Unsupported doctype for allocation preview: {0}").format(doctype))
 
@@ -432,7 +434,7 @@ def get_allocation_preview(doctype, name):
 
 
 @frappe.whitelist()
-def get_item_evoucher_config(item_codes):
+def get_item_evoucher_config(item_codes: str | list):
 	"""Batched item lookup that powers auto-fill, the F1 description
 	workaround, the _needs_dates / _needs_location flags, and the
 	item-type/applicability pre-check."""
@@ -472,7 +474,7 @@ def get_item_evoucher_config(item_codes):
 
 
 @frappe.whitelist()
-def get_eligible_approvers(branch=None, total_amount=0):
+def get_eligible_approvers(branch: str | None = None, total_amount: float | str | None = 0):
 	# Only someone who may create an E-Voucher picks its approver (approver names and limits).
 	if not frappe.has_permission("E-Voucher", "create"):
 		frappe.throw(_("Not permitted to list E-Voucher approvers."), frappe.PermissionError)
@@ -671,7 +673,7 @@ def _replayed_result(request_id):
 
 
 @frappe.whitelist(methods=["POST"])
-def create_e_voucher(payload, action="draft", request_id=None):
+def create_e_voucher(payload: str | dict, action: str = "draft", request_id: str | None = None):
 	payload = frappe.parse_json(payload) if isinstance(payload, str) else payload
 	action = (action or "draft").lower()
 
