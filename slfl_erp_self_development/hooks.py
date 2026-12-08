@@ -11,7 +11,9 @@ fixtures = [{"dt": "Client Script", "filters": [["dt", "=", "Shipment 3PL"]]}]
 # Apps
 # ------------------
 
-required_apps = ["erpnext"]
+# erpnext + slcpl_erpnext_app are checked in install.before_install (slcpl_erpnext_app is
+# private, so required_apps can't resolve it; the CI test site has neither).
+# required_apps = []
 
 # Each item in the list will be shown as an app in the apps page
 # add_to_apps_screen = [

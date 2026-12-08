@@ -2,7 +2,12 @@
 // `bench build` into one hashed file and loaded with frappe.require("slfl_evoucher_mobile.bundle.js").
 // The page's entry file reads everything from this namespace.
 import * as common from "./evoucher_mobile/common";
-import { MyVouchersScreen, ReviewScreen, refresh_voucher_data, voucher_lists } from "./evoucher_mobile/home";
+import {
+	MyVouchersScreen,
+	ReviewScreen,
+	refresh_voucher_data,
+	voucher_lists,
+} from "./evoucher_mobile/home";
 import { VoucherDetailScreen } from "./evoucher_mobile/detail";
 import { NewVoucherScreen } from "./evoucher_mobile/new_voucher";
 import { BellWidget, ProfileDetailsScreen, ProfileScreen, bell } from "./evoucher_mobile/profile";

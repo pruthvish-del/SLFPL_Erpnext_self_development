@@ -106,11 +106,18 @@ export function row_is_complete(row, state) {
 export function can_proceed(step, { bootstrap, state, branch_saving }) {
 	switch (step) {
 		case 0:
-			return !!bootstrap && bootstrap.missing_defaults.length === 0 && !!bootstrap.can_create && !branch_saving;
+			return (
+				!!bootstrap &&
+				bootstrap.missing_defaults.length === 0 &&
+				!!bootstrap.can_create &&
+				!branch_saving
+			);
 		case 1:
 			return !!state.order_type;
 		case 2:
-			return !!state.employee && (!state.actual_supplier_involved || !!state.actual_supplier);
+			return (
+				!!state.employee && (!state.actual_supplier_involved || !!state.actual_supplier)
+			);
 		case 3:
 			if (is_administrative(state.order_type)) return !!state.admin_log;
 			if (is_operational(state.order_type)) return !!state.project;
@@ -162,7 +169,11 @@ export function build_payload(bootstrap, state) {
 // ---------------------------------------------------------------- screen
 
 const STEP_META = [
-	{ title: "Confirm company & branch", subtitle: "This is where the voucher will be booked.", icon: "clipboard-check" },
+	{
+		title: "Confirm company & branch",
+		subtitle: "This is where the voucher will be booked.",
+		icon: "clipboard-check",
+	},
 	{ title: "Expense type", subtitle: "What kind of expense are you claiming?", icon: "layers" },
 	{ title: "Claimant", subtitle: "Who is being reimbursed or paid.", icon: "user" },
 	{ title: "Allocation", subtitle: "Where this expense is charged.", icon: "folder-kanban" },
@@ -170,7 +181,13 @@ const STEP_META = [
 ];
 
 function confirm_dialog(message) {
-	return new Promise((resolve) => frappe.confirm(message, () => resolve(true), () => resolve(false)));
+	return new Promise((resolve) =>
+		frappe.confirm(
+			message,
+			() => resolve(true),
+			() => resolve(false)
+		)
+	);
 }
 
 // The attached receipt's file name, opening the file in a new tab. Only site paths and
@@ -188,7 +205,9 @@ function attachment_link(row) {
 	}
 	const content = `${icon("circle-check")}<span class="evm-attached-name">${esc(name)}</span>`;
 	return /^(\/|https?:\/\/)/i.test(url)
-		? `<a class="evm-attached" href="${esc(url)}" target="_blank" rel="noopener noreferrer" title="${esc(name)}">${content}</a>`
+		? `<a class="evm-attached" href="${esc(
+				url
+		  )}" target="_blank" rel="noopener noreferrer" title="${esc(name)}">${content}</a>`
 		: `<span class="evm-attached" title="${esc(name)}">${content}</span>`;
 }
 
@@ -254,16 +273,24 @@ export class NewVoucherScreen {
 	// A missing branch is only "setup incomplete" when there's nothing to pick from.
 	get missing_defaults() {
 		const b = this.bootstrap;
-		return ((b && b.missing_defaults) || []).filter((d) => d !== "branch" || !(b.branches || []).length);
+		return ((b && b.missing_defaults) || []).filter(
+			(d) => d !== "branch" || !(b.branches || []).length
+		);
 	}
 
 	// Only approvers the server flagged eligible (limit covers the total) and enabled are offered.
 	get approver_options() {
-		return this.approvers.filter((a) => a.eligible && a.enabled).map((a) => ({ label: a.approver_name, value: a.name }));
+		return this.approvers
+			.filter((a) => a.eligible && a.enabled)
+			.map((a) => ({ label: a.approver_name, value: a.name }));
 	}
 
 	get can_proceed() {
-		return can_proceed(this.step, { bootstrap: this.bootstrap, state: this.state, branch_saving: this.branch_saving });
+		return can_proceed(this.step, {
+			bootstrap: this.bootstrap,
+			state: this.state,
+			branch_saving: this.branch_saving,
+		});
 	}
 
 	// ---------------------------------------------------------------- data
@@ -276,8 +303,15 @@ export class NewVoucherScreen {
 		try {
 			const b = await call(api.bootstrap);
 			// Only one branch this user may book in: use it, no picker.
-			if (b.can_create && b.branches && b.branches.length === 1 && b.branch !== b.branches[0].value) {
-				this.bootstrap = await post(api.set_session_branch, { branch: b.branches[0].value });
+			if (
+				b.can_create &&
+				b.branches &&
+				b.branches.length === 1 &&
+				b.branch !== b.branches[0].value
+			) {
+				this.bootstrap = await post(api.set_session_branch, {
+					branch: b.branches[0].value,
+				});
 			} else {
 				this.bootstrap = b;
 			}
@@ -308,8 +342,14 @@ export class NewVoucherScreen {
 	// enabled, not-self and threshold). A picked approver that no longer qualifies is cleared.
 	async fetch_approvers() {
 		this.approvers =
-			(await call(config().api.eligible_approvers, { branch: this.bootstrap.branch, total_amount: this.total })) || [];
-		if (this.state.approver && !this.approver_options.some((o) => o.value === this.state.approver)) {
+			(await call(config().api.eligible_approvers, {
+				branch: this.bootstrap.branch,
+				total_amount: this.total,
+			})) || [];
+		if (
+			this.state.approver &&
+			!this.approver_options.some((o) => o.value === this.state.approver)
+		) {
 			this.state.approver = null;
 		}
 	}
@@ -351,7 +391,10 @@ export class NewVoucherScreen {
 				refresh_voucher_data();
 			} catch (err) {
 				// request_id is reused on retry, so the server creates the voucher at most once.
-				this.save_error = write_error_text(err, __("press Send for Approval again; it won't be submitted twice."));
+				this.save_error = write_error_text(
+					err,
+					__("press Send for Approval again; it won't be submitted twice.")
+				);
 			}
 		}
 		this.saving = false;
@@ -404,7 +447,9 @@ export class NewVoucherScreen {
 		// Expenses: finished rows collapsed, unfinished ones open.
 		if (step === 4) {
 			this.open_rows.clear();
-			this.state.rows.forEach((r) => !row_is_complete(r, this.state) && this.open_rows.add(r._id));
+			this.state.rows.forEach(
+				(r) => !row_is_complete(r, this.state) && this.open_rows.add(r._id)
+			);
 		}
 		this.draw();
 		this.app.$scroll[0].scrollTo({ top: 0, behavior: "smooth" });
@@ -421,11 +466,19 @@ export class NewVoucherScreen {
 		}
 		// Allocation, approver and rows were all looked up for the previous branch.
 		const s = this.state;
-		const dependent = s.admin_log || s.project || s.transport_approval || s.freight_approval || s.approver || s.rows.length;
+		const dependent =
+			s.admin_log ||
+			s.project ||
+			s.transport_approval ||
+			s.freight_approval ||
+			s.approver ||
+			s.rows.length;
 		if (
 			dependent &&
 			!(await confirm_dialog(
-				__("Changing the branch will clear the allocation, expense rows and approver you picked. Continue?")
+				__(
+					"Changing the branch will clear the allocation, expense rows and approver you picked. Continue?"
+				)
 			))
 		) {
 			this.draw_step(); // shows the current branch again
@@ -458,10 +511,22 @@ export class NewVoucherScreen {
 	async select_type(type) {
 		const s = this.state;
 		if (s.order_type === type) return;
-		if (s.rows.length && !(await confirm_dialog(__("Changing the expense type will clear your expense rows. Continue?")))) {
+		if (
+			s.rows.length &&
+			!(await confirm_dialog(
+				__("Changing the expense type will clear your expense rows. Continue?")
+			))
+		) {
 			return;
 		}
-		Object.assign(s, { order_type: type, rows: [], project: null, admin_log: null, transport_approval: null, freight_approval: null });
+		Object.assign(s, {
+			order_type: type,
+			rows: [],
+			project: null,
+			admin_log: null,
+			transport_approval: null,
+			freight_approval: null,
+		});
 		this.allocation_preview = null;
 		this.draw_step();
 		this.draw_footer();
@@ -473,7 +538,9 @@ export class NewVoucherScreen {
 		this.employee_address_preview = "";
 		this.draw_step();
 		this.draw_footer();
-		this.autofill_address(v, "employee", "employee_address", (a) => this.on_employee_address_change(a));
+		this.autofill_address(v, "employee", "employee_address", (a) =>
+			this.on_employee_address_change(a)
+		);
 	}
 
 	// Fill the address when the supplier has exactly one (the user can still change it).
@@ -482,7 +549,8 @@ export class NewVoucherScreen {
 		if (!supplier) return;
 		try {
 			const address = await call(config().api.only_address, { supplier });
-			if (address && this.state[supplier_field] === supplier && !this.state[address_field]) await apply(address);
+			if (address && this.state[supplier_field] === supplier && !this.state[address_field])
+				await apply(address);
 		} catch (e) {
 			// Auto-fill is a convenience; the user can still pick the address.
 		}
@@ -491,7 +559,9 @@ export class NewVoucherScreen {
 	async on_employee_address_change(v) {
 		this.state.employee_address = v;
 		await this.guard(__("Couldn't load the address preview."), async () => {
-			this.employee_address_preview = v ? await call(config().api.address_preview, { address: v }) : "";
+			this.employee_address_preview = v
+				? await call(config().api.address_preview, { address: v })
+				: "";
 		});
 		this.draw_step();
 	}
@@ -510,7 +580,9 @@ export class NewVoucherScreen {
 	async on_actual_supplier_address_change(v) {
 		this.state.actual_supplier_address = v;
 		await this.guard(__("Couldn't load the address preview."), async () => {
-			this.actual_supplier_address_preview = v ? await call(config().api.address_preview, { address: v }) : "";
+			this.actual_supplier_address_preview = v
+				? await call(config().api.address_preview, { address: v })
+				: "";
 		});
 		this.draw_step();
 	}
@@ -531,7 +603,9 @@ export class NewVoucherScreen {
 		this.state.rows.forEach((r) => (r[field] = v));
 		this.draw_footer();
 		await this.guard(__("Couldn't load the allocation details."), async () => {
-			this.allocation_preview = v ? await call(config().api.allocation_preview, { doctype, name: v }) : null;
+			this.allocation_preview = v
+				? await call(config().api.allocation_preview, { doctype, name: v })
+				: null;
 		});
 		this.draw_step();
 	}
@@ -549,7 +623,9 @@ export class NewVoucherScreen {
 
 	add_row() {
 		// Fold away finished rows; the new, blank row opens ready to fill in.
-		this.state.rows.forEach((r) => row_is_complete(r, this.state) && this.open_rows.delete(r._id));
+		this.state.rows.forEach(
+			(r) => row_is_complete(r, this.state) && this.open_rows.delete(r._id)
+		);
 		const row = new_row(this.state);
 		this.state.rows.push(row);
 		this.open_rows.add(row._id);
@@ -571,7 +647,13 @@ export class NewVoucherScreen {
 	async on_item_selected(row, item_code) {
 		row.item_code = item_code;
 		if (!item_code) {
-			Object.assign(row, { item_name: "", uom: "", description: "", _needs_dates: false, _needs_location: false });
+			Object.assign(row, {
+				item_name: "",
+				uom: "",
+				description: "",
+				_needs_dates: false,
+				_needs_location: false,
+			});
 			this.draw_step();
 			this.draw_footer();
 			return;
@@ -580,7 +662,9 @@ export class NewVoucherScreen {
 		const ok = await this.guard(
 			__("Couldn't load the item's details, so this row can't be completed yet."),
 			async () => {
-				item_config = await call(config().api.item_config, { item_codes: JSON.stringify([item_code]) });
+				item_config = await call(config().api.item_config, {
+					item_codes: JSON.stringify([item_code]),
+				});
 			}
 		);
 		if (ok) {
@@ -624,9 +708,18 @@ export class NewVoucherScreen {
 		const steps = config().wizard.steps;
 		const subtitle =
 			this.bootstrap && !this.save_result
-				? esc(__("Step {0} of {1} · {2}", [this.step + 1, steps.length, __(steps[this.step])]))
+				? esc(
+						__("Step {0} of {1} · {2}", [
+							this.step + 1,
+							steps.length,
+							__(steps[this.step]),
+						])
+				  )
 				: "";
-		const header = page_header({ back: { href: this.app.route_url(), label: __("Cancel") }, subtitle });
+		const header = page_header({
+			back: { href: this.app.route_url(), label: __("Cancel") },
+			subtitle,
+		});
 		if (this.bootstrap_loading) return this.$content.html(header + this.loading_html());
 		if (this.bootstrap_error) return this.$content.html(header + this.bootstrap_error_html());
 		if (this.save_result) return this.$content.html(header + this.success_html());
@@ -640,12 +733,19 @@ export class NewVoucherScreen {
 
 	loading_html() {
 		const dots = config()
-			.wizard.steps.map((_, i, all) => `<div class="evm-skel evm-skel-dot"></div>${i < all.length - 1 ? '<div class="evm-skel evm-skel-link"></div>' : ""}`)
+			.wizard.steps.map(
+				(_, i, all) =>
+					`<div class="evm-skel evm-skel-dot"></div>${
+						i < all.length - 1 ? '<div class="evm-skel evm-skel-link"></div>' : ""
+					}`
+			)
 			.join("");
 		return `
 			<div class="evm-stack" aria-busy="true" aria-label="${__("Loading")}">
 				<div class="evm-skel-stepper">${dots}</div>
-				${card('<div class="evm-skel evm-skel-md w-40"></div><div class="evm-skel evm-skel-block"></div><div class="evm-skel evm-skel-block"></div>')}
+				${card(
+					'<div class="evm-skel evm-skel-md w-40"></div><div class="evm-skel evm-skel-block"></div><div class="evm-skel evm-skel-block"></div>'
+				)}
 			</div>`;
 	}
 
@@ -659,7 +759,12 @@ export class NewVoucherScreen {
 				description: problem.message,
 				action: [
 					problem.is_network || problem.kind === "server"
-						? button({ label: __("Try again"), icon: "rotate-cw", variant: "primary", cls: "evm-bootstrap-retry" })
+						? button({
+								label: __("Try again"),
+								icon: "rotate-cw",
+								variant: "primary",
+								cls: "evm-bootstrap-retry",
+						  })
 						: "",
 					button({ label: __("Back to List"), data: { "evm-go": "" } }),
 				].join(""),
@@ -674,21 +779,37 @@ export class NewVoucherScreen {
 			? callout(
 					`<p>${__("The voucher was sent without them:")}</p>
 					<ul class="evm-bullets">${failures
-						.map((f) => `<li>${__("Expense {0}: {1}", [esc(f.row), esc(f.reason)])}</li>`)
+						.map(
+							(f) =>
+								`<li>${__("Expense {0}: {1}", [esc(f.row), esc(f.reason)])}</li>`
+						)
 						.join("")}</ul>
-					<p>${__("Add the missing receipts to {0} in ERPNext, or send them to your approver.", [esc(r.name)])}</p>`,
-					{ tone: "amber", title: __("Some receipts couldn't be attached"), role: "alert", cls: "evm-success-warning" }
+					<p>${__("Add the missing receipts to {0} in ERPNext, or send them to your approver.", [
+						esc(r.name),
+					])}</p>`,
+					{
+						tone: "amber",
+						title: __("Some receipts couldn't be attached"),
+						role: "alert",
+						cls: "evm-success-warning",
+					}
 			  )
 			: "";
 		return card(`
 			<div class="evm-result">
 				<span class="evm-result-icon evm-tone-green">${icon("circle-check")}</span>
 				<h2 class="evm-result-title">${__("Sent for approval")}</h2>
-				<p class="evm-result-sub">${__("{0} is now waiting on the approver.", [`<span class="evm-strong">${esc(r.name)}</span>`])}</p>
+				<p class="evm-result-sub">${__("{0} is now waiting on the approver.", [
+					`<span class="evm-strong">${esc(r.name)}</span>`,
+				])}</p>
 				<div class="evm-result-pill">${status_pill(config().pending_state)}</div>
 				${warning}
 				<div class="evm-result-actions">
-					${button({ label: __("Open Voucher"), variant: "primary", data: { "evm-go": `voucher/${r.name}` } })}
+					${button({
+						label: __("Open Voucher"),
+						variant: "primary",
+						data: { "evm-go": `voucher/${r.name}` },
+					})}
 					${full_form_link(r.name, { as_button: true })}
 					${button({ label: __("Create Another"), cls: "evm-create-another" })}
 					${button({ label: __("Back to List"), data: { "evm-go": "" } })}
@@ -703,7 +824,9 @@ export class NewVoucherScreen {
 				return `
 				<li class="evm-step ${cls}">
 					<button type="button" class="evm-step-btn" data-step="${i}" ${i < this.step ? "" : "tabindex=-1"}
-						${i === this.step ? 'aria-current="step"' : ""} aria-label="${esc(__("Step {0}: {1}", [i + 1, __(label)]))}">
+						${i === this.step ? 'aria-current="step"' : ""} aria-label="${esc(
+					__("Step {0}: {1}", [i + 1, __(label)])
+				)}">
 						<span class="evm-step-dot">${i < this.step ? icon("check") : i + 1}</span>
 						<span class="evm-step-label">${esc(__(label))}</span>
 					</button>
@@ -720,7 +843,13 @@ export class NewVoucherScreen {
 			.html(
 				issue
 					? callout(
-							`${esc(issue.text)}${issue.retry ? `<button type="button" class="evm-link evm-issue-retry">${__("Retry")}</button>` : ""}`,
+							`${esc(issue.text)}${
+								issue.retry
+									? `<button type="button" class="evm-link evm-issue-retry">${__(
+											"Retry"
+									  )}</button>`
+									: ""
+							}`,
 							{ tone: "amber", role: "alert", cls: "evm-step-issue" }
 					  )
 					: ""
@@ -731,7 +860,14 @@ export class NewVoucherScreen {
 		const $slot = this.$content.find(".evm-step-slot");
 		if (!$slot.length) return;
 		this.link_specs = [];
-		const renderers = [this.step0_html, this.step1_html, this.step2_html, this.step3_html, this.step4_html, this.step5_html];
+		const renderers = [
+			this.step0_html,
+			this.step1_html,
+			this.step2_html,
+			this.step3_html,
+			this.step4_html,
+			this.step5_html,
+		];
 		$slot.html(renderers[this.step].call(this));
 		this.mount_links($slot);
 		$slot.find("details.evm-row").on("toggle", (e) => {
@@ -743,23 +879,35 @@ export class NewVoucherScreen {
 
 	step_card(index, body) {
 		const meta = STEP_META[index];
-		return card(body, { title: __(meta.title), subtitle: __(meta.subtitle), icon: meta.icon, cls: "evm-card-open" });
+		return card(body, {
+			title: __(meta.title),
+			subtitle: __(meta.subtitle),
+			icon: meta.icon,
+			cls: "evm-card-open",
+		});
 	}
 
 	// ---- step 0: company & branch
 	step0_html() {
 		const b = this.bootstrap;
 		if (!b.can_create) {
-			return this.step_card(0, callout(esc(__("You don't have permission to create an E-Voucher.")), { tone: "red", icon: "lock" }));
+			return this.step_card(
+				0,
+				callout(esc(__("You don't have permission to create an E-Voucher.")), {
+					tone: "red",
+					icon: "lock",
+				})
+			);
 		}
 		if (this.missing_defaults.length) {
 			return this.step_card(
 				0,
 				callout(
 					esc(
-						__("Missing default(s): {0}. Ask your administrator to set these before creating an E-Voucher.", [
-							this.missing_defaults.join(", "),
-						])
+						__(
+							"Missing default(s): {0}. Ask your administrator to set these before creating an E-Voucher.",
+							[this.missing_defaults.join(", ")]
+						)
 					),
 					{ tone: "red", title: __("Setup incomplete") }
 				)
@@ -777,7 +925,9 @@ export class NewVoucherScreen {
 			: "";
 		const items = [
 			{ label: "Company", value: b.company, icon: "building-2" },
-			...(this.show_branch_picker ? [] : [{ label: "Branch", value: b.branch_label, icon: "map-pin" }]),
+			...(this.show_branch_picker
+				? []
+				: [{ label: "Branch", value: b.branch_label, icon: "map-pin" }]),
 			{ label: "Date", value: format_date(b.today), icon: "calendar" },
 		];
 		return this.step_card(
@@ -792,7 +942,14 @@ export class NewVoucherScreen {
 					</div>`
 				)
 				.join("")}</dl>
-			${b.branch && b.branch_abbr_missing ? callout(esc(__("This branch has no abbreviation configured.")), { tone: "amber", cls: "evm-mt" }) : ""}`
+			${
+				b.branch && b.branch_abbr_missing
+					? callout(esc(__("This branch has no abbreviation configured.")), {
+							tone: "amber",
+							cls: "evm-mt",
+					  })
+					: ""
+			}`
 		);
 	}
 
@@ -804,7 +961,9 @@ export class NewVoucherScreen {
 				const m = meta[type] || { icon: "tag", hint: "" };
 				const selected = this.state.order_type === type;
 				return `
-				<button type="button" role="radio" aria-checked="${selected}" class="evm-type ${selected ? "selected" : ""}" data-type="${esc(type)}">
+				<button type="button" role="radio" aria-checked="${selected}" class="evm-type ${
+					selected ? "selected" : ""
+				}" data-type="${esc(type)}">
 					<span class="evm-type-icon">${icon(m.icon)}</span>
 					<span class="evm-type-text">
 						<span class="evm-type-name">${esc(type)}</span>
@@ -814,7 +973,12 @@ export class NewVoucherScreen {
 				</button>`;
 			})
 			.join("");
-		return this.step_card(1, `<div class="evm-types" role="radiogroup" aria-label="${__("Expense type")}">${cards}</div>`);
+		return this.step_card(
+			1,
+			`<div class="evm-types" role="radiogroup" aria-label="${__(
+				"Expense type"
+			)}">${cards}</div>`
+		);
 	}
 
 	// ---- step 2: claimant
@@ -822,31 +986,62 @@ export class NewVoucherScreen {
 		const s = this.state;
 		const api = config().api;
 		const preview = (html) =>
-			html ? `<div class="evm-address-preview">${icon("map-pin")}<div>${html}</div></div>` : "";
-		let body = this.link("Employee", "Supplier", s.employee, () => ({
-			filters: { supplier_group: config().wizard.employee_supplier_group, custom_active_for_transaction: 1 },
-		}), (v) => this.on_employee_change(v));
+			html
+				? `<div class="evm-address-preview">${icon("map-pin")}<div>${html}</div></div>`
+				: "";
+		let body = this.link(
+			"Employee",
+			"Supplier",
+			s.employee,
+			() => ({
+				filters: {
+					supplier_group: config().wizard.employee_supplier_group,
+					custom_active_for_transaction: 1,
+				},
+			}),
+			(v) => this.on_employee_change(v)
+		);
 		if (s.employee) {
-			body += this.link("Employee Address", "Address", s.employee_address, () => ({
-				query: api.address_query,
-				filters: { employee: s.employee, is_employee: 1 },
-			}), (v) => this.on_employee_address_change(v));
+			body += this.link(
+				"Employee Address",
+				"Address",
+				s.employee_address,
+				() => ({
+					query: api.address_query,
+					filters: { employee: s.employee, is_employee: 1 },
+				}),
+				(v) => this.on_employee_address_change(v)
+			);
 		}
 		body += preview(this.employee_address_preview);
 		body += `
 			<label class="evm-check">
-				<input type="checkbox" class="evm-actual-supplier-toggle" ${s.actual_supplier_involved ? "checked" : ""}>
+				<input type="checkbox" class="evm-actual-supplier-toggle" ${
+					s.actual_supplier_involved ? "checked" : ""
+				}>
 				<span>${__("Third-party supplier involved")}</span>
 			</label>`;
 		if (s.actual_supplier_involved) {
-			let nested = this.link("Actual Supplier", "Supplier", s.actual_supplier, () => ({
-				filters: { custom_active_for_transaction: 1 },
-			}), (v) => this.on_actual_supplier_change(v));
+			let nested = this.link(
+				"Actual Supplier",
+				"Supplier",
+				s.actual_supplier,
+				() => ({
+					filters: { custom_active_for_transaction: 1 },
+				}),
+				(v) => this.on_actual_supplier_change(v)
+			);
 			if (s.actual_supplier) {
-				nested += this.link("Actual Supplier Address", "Address", s.actual_supplier_address, () => ({
-					query: api.address_query,
-					filters: { supplier: s.actual_supplier },
-				}), (v) => this.on_actual_supplier_address_change(v));
+				nested += this.link(
+					"Actual Supplier Address",
+					"Address",
+					s.actual_supplier_address,
+					() => ({
+						query: api.address_query,
+						filters: { supplier: s.actual_supplier },
+					}),
+					(v) => this.on_actual_supplier_address_change(v)
+				);
 			}
 			nested += preview(this.actual_supplier_address_preview);
 			body += `<div class="evm-nested">${nested}</div>`;
@@ -859,25 +1054,51 @@ export class NewVoucherScreen {
 		const s = this.state;
 		const branch = this.bootstrap.branch;
 		let body = is_administrative(s.order_type)
-			? this.link("Administrative Log", "Administrative Log", s.admin_log, () => ({
-					filters: { branch, custom_active_for_transaction: 1 },
-			  }), (v) => this.on_allocation_change("admin_log", "Administrative Log", v))
-			: this.link("Project", "Project", s.project, () => ({
-					filters: { branch, custom_is_active_for_transaction: 1 },
-			  }), (v) => this.on_allocation_change("project", "Project", v));
+			? this.link(
+					"Administrative Log",
+					"Administrative Log",
+					s.admin_log,
+					() => ({
+						filters: { branch, custom_active_for_transaction: 1 },
+					}),
+					(v) => this.on_allocation_change("admin_log", "Administrative Log", v)
+			  )
+			: this.link(
+					"Project",
+					"Project",
+					s.project,
+					() => ({
+						filters: { branch, custom_is_active_for_transaction: 1 },
+					}),
+					(v) => this.on_allocation_change("project", "Project", v)
+			  );
 		if (this.allocation_preview && this.allocation_preview.length) {
 			// get_allocation_preview returns [{label, value}] in display order.
 			body += `<dl class="evm-dl evm-allocation">${this.allocation_preview
-				.map(({ label, value }) => `<div><dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>`)
+				.map(
+					({ label, value }) => `<div><dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>`
+				)
 				.join("")}</dl>`;
 		}
 		const approvals =
-			this.link("Transport Approval", "Transport Approval", s.transport_approval, () => ({
-				filters: { branch, custom_active_for_transaction: 1 },
-			}), (v) => this.on_approval_change("transport_approval", v)) +
-			this.link("Freight Approval", "Freight Approval", s.freight_approval, () => ({
-				filters: { branch, custom_active_for_transaction: 1 },
-			}), (v) => this.on_approval_change("freight_approval", v));
+			this.link(
+				"Transport Approval",
+				"Transport Approval",
+				s.transport_approval,
+				() => ({
+					filters: { branch, custom_active_for_transaction: 1 },
+				}),
+				(v) => this.on_approval_change("transport_approval", v)
+			) +
+			this.link(
+				"Freight Approval",
+				"Freight Approval",
+				s.freight_approval,
+				() => ({
+					filters: { branch, custom_active_for_transaction: 1 },
+				}),
+				(v) => this.on_approval_change("freight_approval", v)
+			);
 		body += `
 			<details class="evm-optional" ${s.transport_approval || s.freight_approval ? "open" : ""}>
 				<summary>
@@ -901,7 +1122,12 @@ export class NewVoucherScreen {
 					tone: "blue",
 					title: __("No expenses yet"),
 					description: __("Add at least one expense row to continue."),
-					action: button({ label: __("Add Expense Row"), icon: "plus", variant: "primary", cls: "evm-add-row" }),
+					action: button({
+						label: __("Add Expense Row"),
+						icon: "plus",
+						variant: "primary",
+						cls: "evm-add-row",
+					}),
 				})
 			);
 		}
@@ -915,7 +1141,9 @@ export class NewVoucherScreen {
 		return `
 			<div class="evm-stack">
 				${rows.map((row, i) => this.row_html(row, i)).join("")}
-				<button type="button" class="evm-add-row-dashed evm-add-row">${icon("plus")}${__("Add Expense Row")}</button>
+				<button type="button" class="evm-add-row-dashed evm-add-row">${icon("plus")}${__(
+			"Add Expense Row"
+		)}</button>
 				${card(
 					`<dl class="evm-totals">${totals}
 						<div class="evm-total-line evm-grand-total"><dt>${__("Grand Total")}
@@ -929,12 +1157,17 @@ export class NewVoucherScreen {
 
 	row_summary_line(row, index) {
 		const description = row.description !== row.item_name ? row.description : "";
-		return [__("Expense {0}", [index + 1]), format_date(row.expense_date), description].filter(Boolean).join(" · ");
+		return [__("Expense {0}", [index + 1]), format_date(row.expense_date), description]
+			.filter(Boolean)
+			.join(" · ");
 	}
 
 	row_badge(row) {
 		const complete = row_is_complete(row, this.state);
-		return status_pill(null, { label: complete ? "Complete" : "Incomplete", color: complete ? "green" : "orange" });
+		return status_pill(null, {
+			label: complete ? "Complete" : "Incomplete",
+			color: complete ? "green" : "orange",
+		});
 	}
 
 	row_html(row, index) {
@@ -949,23 +1182,41 @@ export class NewVoucherScreen {
 			</div>`;
 		let allocation = "";
 		if (is_administrative(s.order_type)) {
-			allocation = this.link("Administrative Log", "Administrative Log", row.admin_log, () => ({
-				filters: { branch, custom_active_for_transaction: 1 },
-			}), (v) => {
-				row.admin_log = v;
-				this.refresh_row(row);
-			});
+			allocation = this.link(
+				"Administrative Log",
+				"Administrative Log",
+				row.admin_log,
+				() => ({
+					filters: { branch, custom_active_for_transaction: 1 },
+				}),
+				(v) => {
+					row.admin_log = v;
+					this.refresh_row(row);
+				}
+			);
 		} else if (is_operational(s.order_type)) {
-			allocation = this.link("Project", "Project", row.project, () => ({
-				filters: { branch, custom_is_active_for_transaction: 1 },
-			}), (v) => {
-				row.project = v;
-				this.refresh_row(row);
-			});
+			allocation = this.link(
+				"Project",
+				"Project",
+				row.project,
+				() => ({
+					filters: { branch, custom_is_active_for_transaction: 1 },
+				}),
+				(v) => {
+					row.project = v;
+					this.refresh_row(row);
+				}
+			);
 		}
-		const item = this.link("Item", "Item", row.item_code, () => ({
-			filters: { custom_applicable_for_evoucher: 1, ...item_type_filters(s.order_type) },
-		}), (v) => this.on_item_selected(row, v));
+		const item = this.link(
+			"Item",
+			"Item",
+			row.item_code,
+			() => ({
+				filters: { custom_applicable_for_evoucher: 1, ...item_type_filters(s.order_type) },
+			}),
+			(v) => this.on_item_selected(row, v)
+		);
 		return `
 			<div class="evm-row-card">
 				<details class="evm-row" data-row="${id}" ${this.open_rows.has(id) ? "open" : ""}>
@@ -975,7 +1226,9 @@ export class NewVoucherScreen {
 							<div class="evm-row-sub" data-row-sub="${id}">${esc(this.row_summary_line(row, index))}</div>
 						</div>
 						<div class="evm-row-side">
-							<span class="evm-row-amount" data-row-amount="${id}">${esc(format_currency(Number(row.amount) || 0))}</span>
+							<span class="evm-row-amount" data-row-amount="${id}">${esc(
+			format_currency(Number(row.amount) || 0)
+		)}</span>
 							<span data-row-badge="${id}">${this.row_badge(row)}</span>
 						</div>
 						${icon("chevron-down", "evm-chevron")}
@@ -985,21 +1238,35 @@ export class NewVoucherScreen {
 						${item}
 						${input("number", "amount", "Amount", 'inputmode="decimal" step="any" min="0"')}
 						${allocation}
-						${row._needs_dates ? `<div class="evm-two">${input("date", "from_date", "From Date")}${input("date", "to_date", "To Date")}</div>` : ""}
+						${
+							row._needs_dates
+								? `<div class="evm-two">${input(
+										"date",
+										"from_date",
+										"From Date"
+								  )}${input("date", "to_date", "To Date")}</div>`
+								: ""
+						}
 						${
 							row._needs_location
-								? `<div class="evm-two">${input("text", "from_location", "From Location")}${input("text", "to_location", "To Location")}</div>`
+								? `<div class="evm-two">${input(
+										"text",
+										"from_location",
+										"From Location"
+								  )}${input("text", "to_location", "To Location")}</div>`
 								: ""
 						}
 						<div class="evm-field">
 							<label class="evm-field-label" for="evm-description-${id}">${__("Description")}</label>
 							<textarea id="evm-description-${id}" class="evm-input evm-textarea" rows="3" data-row="${id}" data-field="description">${esc(
-								row.description || ""
-							)}</textarea>
+			row.description || ""
+		)}</textarea>
 						</div>
 						<div class="evm-attach">
 							${button({
-								label: row.attachment ? __("Replace Attachment") : __("Attach File"),
+								label: row.attachment
+									? __("Replace Attachment")
+									: __("Attach File"),
 								icon: "paperclip",
 								cls: "evm-attach-btn",
 								data: { row: id },
@@ -1022,7 +1289,9 @@ export class NewVoucherScreen {
 	refresh_row(row) {
 		const index = this.state.rows.indexOf(row);
 		this.$content.find(`[data-row-sub="${row._id}"]`).text(this.row_summary_line(row, index));
-		this.$content.find(`[data-row-amount="${row._id}"]`).text(format_currency(Number(row.amount) || 0));
+		this.$content
+			.find(`[data-row-amount="${row._id}"]`)
+			.text(format_currency(Number(row.amount) || 0));
 		this.$content.find(`[data-row-badge="${row._id}"]`).html(this.row_badge(row));
 		const $totals = this.$content.find(".evm-totals");
 		if ($totals.length) {
@@ -1045,13 +1314,24 @@ export class NewVoucherScreen {
 			{ label: "Expense Type", value: s.order_type },
 			{ label: "Employee", value: s.employee },
 		];
-		if (s.actual_supplier_involved) summary.push({ label: "Actual Supplier", value: s.actual_supplier });
-		summary.push(is_administrative(s.order_type) ? { label: "Admin Log", value: s.admin_log } : { label: "Project", value: s.project });
+		if (s.actual_supplier_involved)
+			summary.push({ label: "Actual Supplier", value: s.actual_supplier });
+		summary.push(
+			is_administrative(s.order_type)
+				? { label: "Admin Log", value: s.admin_log }
+				: { label: "Project", value: s.project }
+		);
 
-		const edit = (step) => button({ label: __("Edit"), icon: "pencil", cls: "evm-edit-step", data: { step } });
+		const edit = (step) =>
+			button({ label: __("Edit"), icon: "pencil", cls: "evm-edit-step", data: { step } });
 		const basic = card(
 			`<dl class="evm-kv">${summary
-				.map((item) => `<div><dt>${esc(__(item.label))}</dt><dd>${esc(item.value || "—")}</dd></div>`)
+				.map(
+					(item) =>
+						`<div><dt>${esc(__(item.label))}</dt><dd>${esc(
+							item.value || "—"
+						)}</dd></div>`
+				)
 				.join("")}</dl>`,
 			{ title: __("Basic Information"), icon: "clipboard-list", actions: edit(1) }
 		);
@@ -1062,7 +1342,11 @@ export class NewVoucherScreen {
 					<li class="evm-item-row">
 						<div class="evm-min-0">
 							<div class="evm-item-name">${esc(row.item_name || row.item_code)}</div>
-							<div class="evm-item-date">${esc([format_date(row.expense_date), row.description].filter(Boolean).join(" · "))}</div>
+							<div class="evm-item-date">${esc(
+								[format_date(row.expense_date), row.description]
+									.filter(Boolean)
+									.join(" · ")
+							)}</div>
 						</div>
 						<div class="evm-item-amount">${esc(format_currency(Number(row.amount) || 0))}</div>
 					</li>`
@@ -1073,7 +1357,9 @@ export class NewVoucherScreen {
 				icon: "receipt",
 				actions: edit(4),
 				flush: true,
-				footer: `<div class="evm-total-row evm-total-row-flat"><span>${__("Total Amount")}</span><span class="evm-total-amount">${esc(
+				footer: `<div class="evm-total-row evm-total-row-flat"><span>${__(
+					"Total Amount"
+				)}</span><span class="evm-total-amount">${esc(
 					format_currency(this.total)
 				)}</span></div>`,
 			}
@@ -1081,27 +1367,47 @@ export class NewVoucherScreen {
 
 		let approver;
 		if (this.approvers_loading) {
-			approver = `<div class="evm-skel evm-skel-input" aria-busy="true" aria-label="${__("Loading approvers")}"></div>`;
+			approver = `<div class="evm-skel evm-skel-input" aria-busy="true" aria-label="${__(
+				"Loading approvers"
+			)}"></div>`;
 		} else if (this.approvers_error) {
 			approver = empty_state({
 				icon: "cloud-off",
 				title: __("Couldn't load approvers"),
 				description: this.approvers_error,
-				action: button({ label: __("Try again"), icon: "rotate-cw", cls: "evm-approvers-retry" }),
+				action: button({
+					label: __("Try again"),
+					icon: "rotate-cw",
+					cls: "evm-approvers-retry",
+				}),
 			});
 		} else if (!this.approvers.length) {
-			approver = empty_state({ icon: "users", title: __("No approvers found"), description: __("No approvers found for this branch.") });
+			approver = empty_state({
+				icon: "users",
+				title: __("No approvers found"),
+				description: __("No approvers found for this branch."),
+			});
 		} else if (!this.approver_options.length) {
 			// Approvers exist, but none has a limit covering the total.
 			approver = callout(
-				esc(__("No approver has a limit covering {0} — contact your admin.", [format_currency(this.total)])),
+				esc(
+					__("No approver has a limit covering {0} — contact your admin.", [
+						format_currency(this.total),
+					])
+				),
 				{ tone: "amber", title: __("No eligible approver"), role: "alert" }
 			);
 		} else {
 			// Type-to-search over the eligible approvers only (approver_options).
-			approver = this.autocomplete("Approver", this.approver_options, s.approver, (v) => this.on_approver_change(v), {
-				placeholder: __("Choose an approver"),
-			});
+			approver = this.autocomplete(
+				"Approver",
+				this.approver_options,
+				s.approver,
+				(v) => this.on_approver_change(v),
+				{
+					placeholder: __("Choose an approver"),
+				}
+			);
 		}
 		return `
 			<div class="evm-stack">
@@ -1148,7 +1454,15 @@ export class NewVoucherScreen {
 			  });
 		this.$footer.html(`
 			<div class="evm-wizard-footer">
-				${last && this.save_error ? callout(esc(this.save_error), { tone: "red", role: "alert", cls: "evm-save-error" }) : ""}
+				${
+					last && this.save_error
+						? callout(esc(this.save_error), {
+								tone: "red",
+								role: "alert",
+								cls: "evm-save-error",
+						  })
+						: ""
+				}
 				<div class="evm-footer-buttons">${left}${right}</div>
 			</div>`);
 	}
@@ -1157,14 +1471,29 @@ export class NewVoucherScreen {
 
 	// Return a placeholder; mount_links() turns it into a frappe control after render.
 	link(label, doctype, value, get_query, on_change) {
-		return this.control_placeholder({ fieldtype: "Link", label, doctype, value, get_query, on_change });
+		return this.control_placeholder({
+			fieldtype: "Link",
+			label,
+			doctype,
+			value,
+			get_query,
+			on_change,
+		});
 	}
 
 	// Autocomplete over our own options ([{label, value}] from the wizard APIs): searches like a
 	// Link field but needs no permission on the doctype. The control accepts only a listed value;
 	// other typed text comes back as "" and the field is cleared.
 	autocomplete(label, options, value, on_change, { placeholder = null, disabled = false } = {}) {
-		return this.control_placeholder({ fieldtype: "Autocomplete", label, options, value, on_change, placeholder, disabled });
+		return this.control_placeholder({
+			fieldtype: "Autocomplete",
+			label,
+			options,
+			value,
+			on_change,
+			placeholder,
+			disabled,
+		});
 	}
 
 	control_placeholder(spec) {
@@ -1189,7 +1518,12 @@ export class NewVoucherScreen {
 					placeholder: spec.placeholder || __("Search..."),
 					// Autocomplete: copies, as the control rewrites each option's label / value in place.
 					...(autocomplete
-						? { options: spec.options.map((o) => ({ label: o.label, value: o.value })) }
+						? {
+								options: spec.options.map((o) => ({
+									label: o.label,
+									value: o.value,
+								})),
+						  }
 						: { options: spec.doctype, get_query: spec.get_query }),
 					onchange: () => {
 						// Autocomplete: the checked value (control.value), not the typed text.
@@ -1214,18 +1548,28 @@ export class NewVoucherScreen {
 	bind_events() {
 		const $r = this.$root;
 		$r.on("click", ".evm-bootstrap-retry", () => this.load_bootstrap());
-		$r.on("click", ".evm-issue-retry", () => this.step_issue && this.step_issue.retry && this.step_issue.retry());
+		$r.on(
+			"click",
+			".evm-issue-retry",
+			() => this.step_issue && this.step_issue.retry && this.step_issue.retry()
+		);
 		$r.on("click", ".evm-step-btn", (e) => {
 			const step = Number($(e.currentTarget).attr("data-step"));
 			if (step < this.step) this.set_step(step);
 		});
 		$r.on("click", ".evm-step-back", () => this.set_step(this.step - 1));
 		$r.on("click", ".evm-step-next", () => this.can_proceed && this.set_step(this.step + 1));
-		$r.on("click", ".evm-edit-step", (e) => this.set_step(Number($(e.currentTarget).attr("data-step"))));
+		$r.on("click", ".evm-edit-step", (e) =>
+			this.set_step(Number($(e.currentTarget).attr("data-step")))
+		);
 		$r.on("click", ".evm-type", (e) => this.select_type($(e.currentTarget).attr("data-type")));
-		$r.on("change", ".evm-actual-supplier-toggle", (e) => this.set_actual_supplier_involved(e.target.checked));
+		$r.on("change", ".evm-actual-supplier-toggle", (e) =>
+			this.set_actual_supplier_involved(e.target.checked)
+		);
 		$r.on("click", ".evm-add-row", () => this.add_row());
-		$r.on("click", ".evm-remove-row", (e) => this.remove_row($(e.currentTarget).attr("data-row")));
+		$r.on("click", ".evm-remove-row", (e) =>
+			this.remove_row($(e.currentTarget).attr("data-row"))
+		);
 		$r.on("click", ".evm-attach-btn", (e) => {
 			const row = this.row($(e.currentTarget).attr("data-row"));
 			if (row) this.attach_receipt(row);

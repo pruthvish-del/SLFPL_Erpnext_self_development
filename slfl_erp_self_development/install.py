@@ -1,6 +1,8 @@
 # Copyright (c) 2026, SLFPL and contributors
 # For license information, please see license.txt
 
+import os
+
 import frappe
 from frappe import _
 
@@ -16,7 +18,9 @@ def before_install():
 	"""Stop the install with a clear message when a prerequisite app is missing, or when another app
 	on the site already provides the E-Voucher pages."""
 	installed = frappe.get_installed_apps()
-	missing = [app for app in SITE_REQUIRED_APPS if app not in installed]
+	# GitHub Actions (CI=true) installs on a bare Frappe site that can't have the private
+	# slcpl_erpnext_app; only there the prerequisite check is skipped.
+	missing = [] if os.environ.get("CI") else [app for app in SITE_REQUIRED_APPS if app not in installed]
 	if missing:
 		frappe.throw(
 			_("Install {0} on this site before installing SLFL ERP Self Development.").format(

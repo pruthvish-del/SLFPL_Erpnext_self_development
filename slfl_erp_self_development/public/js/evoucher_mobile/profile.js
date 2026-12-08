@@ -65,7 +65,13 @@ function avatar(name, image) {
 
 // ---------------------------------------------------------------- notifications (SPA data/notifications.js)
 
-export const notifications = observable({ items: [], unread: 0, loading: false, loaded: false, error: null });
+export const notifications = observable({
+	items: [],
+	unread: 0,
+	loading: false,
+	loaded: false,
+	error: null,
+});
 
 let inflight = null;
 let seen = null; // names already shown; null until the first load
@@ -151,7 +157,10 @@ export const bell = {
 	start() {
 		if (polling.timer) return;
 		refresh_notifications();
-		polling.retry_off = connection.on_retry(() => notifications.error && refresh_notifications(), "app");
+		polling.retry_off = connection.on_retry(
+			() => notifications.error && refresh_notifications(),
+			"app"
+		);
 		polling.timer = setInterval(() => {
 			if (document.visibilityState === "visible") refresh_notifications();
 		}, config().timing.notification_poll_ms);
@@ -159,15 +168,22 @@ export const bell = {
 		window.addEventListener("focus", polling.on_focus);
 		// Frappe publishes a realtime "notification" event when a log is created for this user.
 		polling.on_realtime = () => refresh_notifications();
-		if (frappe.realtime && frappe.realtime.on) frappe.realtime.on(config().bell.realtime_event, polling.on_realtime);
+		if (frappe.realtime && frappe.realtime.on)
+			frappe.realtime.on(config().bell.realtime_event, polling.on_realtime);
 	},
 	stop() {
 		if (!polling.timer) return;
 		clearInterval(polling.timer);
 		window.removeEventListener("focus", polling.on_focus);
-		if (frappe.realtime && frappe.realtime.off) frappe.realtime.off(config().bell.realtime_event, polling.on_realtime);
+		if (frappe.realtime && frappe.realtime.off)
+			frappe.realtime.off(config().bell.realtime_event, polling.on_realtime);
 		if (polling.retry_off) polling.retry_off();
-		Object.assign(polling, { timer: null, on_focus: null, on_realtime: null, retry_off: null });
+		Object.assign(polling, {
+			timer: null,
+			on_focus: null,
+			on_realtime: null,
+			retry_off: null,
+		});
 	},
 };
 
@@ -184,9 +200,16 @@ export class BellWidget {
 		this.$panel = this.$slot.find(".evm-bell-panel");
 		this.$btn.on("click", () => (this.open ? this.close() : this.show()));
 		this.$panel.on("click", ".evm-mark-all", () => mark_all_notifications_read());
-		this.$panel.on("click", "[data-notification]", (e) => this.open_item($(e.currentTarget).attr("data-notification")));
+		this.$panel.on("click", "[data-notification]", (e) =>
+			this.open_item($(e.currentTarget).attr("data-notification"))
+		);
 		this.on_outside = (e) => {
-			if (this.open && !this.$slot[0].contains(e.target) && !$(e.target).closest(".evm-open-notifications").length) this.close();
+			if (
+				this.open &&
+				!this.$slot[0].contains(e.target) &&
+				!$(e.target).closest(".evm-open-notifications").length
+			)
+				this.close();
 		};
 		this.on_key = (e) => e.key === "Escape" && this.close();
 		notifications.subscribe(() => this.draw());
@@ -223,8 +246,19 @@ export class BellWidget {
 		const n = notifications;
 		const max = config().bell.badge_max;
 		this.$btn
-			.attr("aria-label", n.unread ? __("Notifications, {0} unread", [n.unread]) : __("Notifications"))
-			.html(`${icon("bell")}${n.unread ? `<span class="evm-badge" aria-hidden="true">${n.unread > max ? `${max}+` : n.unread}</span>` : ""}`);
+			.attr(
+				"aria-label",
+				n.unread ? __("Notifications, {0} unread", [n.unread]) : __("Notifications")
+			)
+			.html(
+				`${icon("bell")}${
+					n.unread
+						? `<span class="evm-badge" aria-hidden="true">${
+								n.unread > max ? `${max}+` : n.unread
+						  }</span>`
+						: ""
+				}`
+			);
 		if (!this.open) return;
 		let body;
 		if (!n.loaded && n.loading) {
@@ -236,15 +270,25 @@ export class BellWidget {
 			body = empty_state({
 				icon: "bell-off",
 				title: __("No notifications"),
-				description: __("You'll see updates here when vouchers are sent, approved, or rejected."),
+				description: __(
+					"You'll see updates here when vouchers are sent, approved, or rejected."
+				),
 			});
 		} else {
-			body = `<ul class="evm-bell-list">${n.items.map((item) => this.item_html(item)).join("")}</ul>`;
+			body = `<ul class="evm-bell-list">${n.items
+				.map((item) => this.item_html(item))
+				.join("")}</ul>`;
 		}
 		this.$panel.html(`
 			<div class="evm-bell-head">
 				<h2>${__("Notifications")}</h2>
-				${n.unread ? `<button type="button" class="evm-text-btn evm-mark-all">${__("Mark all as read")}</button>` : ""}
+				${
+					n.unread
+						? `<button type="button" class="evm-text-btn evm-mark-all">${__(
+								"Mark all as read"
+						  )}</button>`
+						: ""
+				}
 			</div>
 			<div class="evm-bell-body">${body}</div>`);
 	}
@@ -259,7 +303,9 @@ export class BellWidget {
 			: { icon: "send", tone: "amber" };
 		return `
 			<li>
-				<button type="button" class="evm-bell-item ${item.read ? "" : "unread"}" data-notification="${esc(item.name)}">
+				<button type="button" class="evm-bell-item ${item.read ? "" : "unread"}" data-notification="${esc(
+			item.name
+		)}">
 					<span class="evm-tl-dot evm-tone-${kind.tone}">${icon(kind.icon)}</span>
 					<span class="evm-bell-text">
 						<span class="evm-bell-subject">${esc(subject)}</span>
@@ -289,14 +335,21 @@ export class ProfileScreen {
 	render($el) {
 		this.$root = $(page_shell(`<div class="evm-stack evm-profile"></div>`)).appendTo($el);
 		this.$body = this.$root.find(".evm-profile");
-		this.$root.on("click", ".evm-open-notifications", () => this.app.bell_widget && this.app.bell_widget.show());
+		this.$root.on(
+			"click",
+			".evm-open-notifications",
+			() => this.app.bell_widget && this.app.bell_widget.show()
+		);
 		this.$root.on("click", ".evm-appearance", () => open_theme_switcher());
 		this.$root.on("click", ".evm-logout", () => {
 			this.logging_out = true;
 			this.draw();
 			frappe.app.logout();
 		});
-		this.cleanup.push(me.subscribe(() => this.draw()), notifications.subscribe(() => this.draw_menu()));
+		this.cleanup.push(
+			me.subscribe(() => this.draw()),
+			notifications.subscribe(() => this.draw_menu())
+		);
 		load_me();
 		this.draw();
 	}
@@ -344,10 +397,26 @@ export class ProfileScreen {
 		const unread = notifications.unread;
 		const max = config().bell.badge_max;
 		const items = [
-			{ label: "My Profile", hint: "Name, contact numbers and work details", icon: "user", href: this.app.route_url("profile", "details") },
-			{ label: "Notifications", hint: "Voucher sent, approved and rejected updates", icon: "bell", cls: "evm-open-notifications", badge: unread },
+			{
+				label: "My Profile",
+				hint: "Name, contact numbers and work details",
+				icon: "user",
+				href: this.app.route_url("profile", "details"),
+			},
+			{
+				label: "Notifications",
+				hint: "Voucher sent, approved and rejected updates",
+				icon: "bell",
+				cls: "evm-open-notifications",
+				badge: unread,
+			},
 			// Frappe's own secure page: a plain link outside /app, so a full page load (as the SPA).
-			{ label: "Change Password", hint: "On the secure ERP page", icon: "key-round", href: config().links.change_password },
+			{
+				label: "Change Password",
+				hint: "On the secure ERP page",
+				icon: "key-round",
+				href: config().links.change_password,
+			},
 		];
 		this.$body.find(".evm-menu-slot").html(
 			`<ul class="evm-menu">${items
@@ -356,7 +425,13 @@ export class ProfileScreen {
 						<span class="evm-menu-icon">${icon(item.icon)}</span>
 						<span class="evm-menu-text"><span class="evm-menu-label">${esc(__(item.label))}</span>
 							<span class="evm-menu-hint">${esc(__(item.hint))}</span></span>
-						${item.badge ? `<span class="evm-badge evm-badge-inline" aria-label="${esc(__("{0} unread", [item.badge]))}">${item.badge > max ? `${max}+` : item.badge}</span>` : ""}
+						${
+							item.badge
+								? `<span class="evm-badge evm-badge-inline" aria-label="${esc(
+										__("{0} unread", [item.badge])
+								  )}">${item.badge > max ? `${max}+` : item.badge}</span>`
+								: ""
+						}
 						${icon("chevron-right", "evm-menu-chevron")}`;
 					return `<li>${
 						item.href
@@ -385,9 +460,13 @@ export class ProfileDetailsScreen {
 	}
 
 	render($el) {
-		this.$root = $(page_shell('<div class="evm-details-head"></div><div class="evm-details-body"></div>')).appendTo($el);
+		this.$root = $(
+			page_shell('<div class="evm-details-head"></div><div class="evm-details-body"></div>')
+		).appendTo($el);
 		this.$root.find(".evm-details-head").html(
-			page_header({ back: { href: this.app.route_url("profile"), label: __("Back to Profile") } })
+			page_header({
+				back: { href: this.app.route_url("profile"), label: __("Back to Profile") },
+			})
 		);
 		this.$body = this.$root.find(".evm-details-body");
 		this.$root.on("input", "[data-profile-field]", (e) => {
@@ -411,7 +490,10 @@ export class ProfileDetailsScreen {
 	}
 
 	get dirty() {
-		return !!this.profile && config().profile_fields.some((f) => (this.form[f] || "") !== (this.profile[f] || ""));
+		return (
+			!!this.profile &&
+			config().profile_fields.some((f) => (this.form[f] || "") !== (this.profile[f] || ""))
+		);
 	}
 
 	fill(data) {
@@ -449,7 +531,10 @@ export class ProfileDetailsScreen {
 			this.fill(await post(config().api.update_my_profile, { ...this.form }));
 			this.saved = true;
 		} catch (err) {
-			this.save_error = write_error_text(err, __("check your connection and press Save Changes again."));
+			this.save_error = write_error_text(
+				err,
+				__("check your connection and press Save Changes again.")
+			);
 		} finally {
 			this.saving = false;
 		}
@@ -460,7 +545,13 @@ export class ProfileDetailsScreen {
 		if (this.loading) {
 			const bar = (cls) => `<div class="evm-skel ${cls}"></div>`;
 			this.$body.html(`<div class="evm-stack" aria-busy="true" aria-label="${__("Loading")}">
-				${card(`<div class="evm-identity">${bar("evm-skel-avatar-lg")}<div class="evm-skel-lines">${bar("evm-skel-md w-40")}${bar("evm-skel-sm w-28 evm-mt-8")}</div></div>`)}
+				${card(
+					`<div class="evm-identity">${bar(
+						"evm-skel-avatar-lg"
+					)}<div class="evm-skel-lines">${bar("evm-skel-md w-40")}${bar(
+						"evm-skel-sm w-28 evm-mt-8"
+					)}</div></div>`
+				)}
 				${card(`<div class="evm-fields">${bar("evm-skel-input").repeat(4)}</div>`)}
 			</div>`);
 			return;
@@ -472,7 +563,9 @@ export class ProfileDetailsScreen {
 					empty_state({
 						icon: problem.is_network ? "cloud-off" : "triangle-alert",
 						tone: problem.is_network ? "gray" : "red",
-						title: problem.is_network ? problem.title : __("Couldn't load your profile"),
+						title: problem.is_network
+							? problem.title
+							: __("Couldn't load your profile"),
 						description: problem.message,
 						action: button({ label: __("Try again"), cls: "evm-profile-retry" }),
 					})
@@ -485,19 +578,34 @@ export class ProfileDetailsScreen {
 		const field = (key, label, extra = "") => `
 			<div class="evm-field">
 				<label class="evm-field-label" for="evm-pf-${key}">${esc(__(label))}</label>
-				<input id="evm-pf-${key}" class="evm-input" data-profile-field="${key}" value="${esc(this.form[key])}" ${extra}>
+				<input id="evm-pf-${key}" class="evm-input" data-profile-field="${key}" value="${esc(
+			this.form[key]
+		)}" ${extra}>
 			</div>`;
 		const work = [
 			{ label: "Company", value: p.company },
 			{ label: "Branch", value: p.branch },
-			{ label: "E-Voucher Access", value: [p.can_send && __("Sender"), p.can_review && __("Approver")].filter(Boolean).join(", ") },
-			{ label: "Claimant Record", value: p.claimant && (p.claimant.supplier_name || p.claimant.name) },
+			{
+				label: "E-Voucher Access",
+				value: [p.can_send && __("Sender"), p.can_review && __("Approver")]
+					.filter(Boolean)
+					.join(", "),
+			},
+			{
+				label: "Claimant Record",
+				value: p.claimant && (p.claimant.supplier_name || p.claimant.name),
+			},
 		];
 		const limits = (p.approver_limits || []).length
 			? `<div class="evm-limits">
 					<div class="evm-caps">${__("Approval limits")}</div>
 					<ul>${p.approver_limits
-						.map((r) => `<li><span>${esc(r.branch)}</span><span class="evm-strong">${esc(format_currency(r.threshold_value))}</span></li>`)
+						.map(
+							(r) =>
+								`<li><span>${esc(r.branch)}</span><span class="evm-strong">${esc(
+									format_currency(r.threshold_value)
+								)}</span></li>`
+						)
 						.join("")}</ul>
 				</div>`
 			: "";
@@ -521,7 +629,9 @@ export class ProfileDetailsScreen {
 						${field("phone", "Phone", 'type="tel" inputmode="tel"')}
 						<div class="evm-field">
 							<div class="evm-field-label">${__("Email")}</div>
-							<div class="evm-readonly" title="${esc(__("Your email is your login and can't be changed here."))}">
+							<div class="evm-readonly" title="${esc(
+								__("Your email is your login and can't be changed here.")
+							)}">
 								${icon("lock")}<span>${esc(p.email)}</span>
 							</div>
 						</div>
@@ -536,9 +646,18 @@ export class ProfileDetailsScreen {
 				)}
 				${card(
 					`<dl class="evm-dl evm-work">${work
-						.map((item) => `<div><dt class="evm-caps">${esc(__(item.label))}</dt><dd>${esc(item.value || "—")}</dd></div>`)
+						.map(
+							(item) =>
+								`<div><dt class="evm-caps">${esc(__(item.label))}</dt><dd>${esc(
+									item.value || "—"
+								)}</dd></div>`
+						)
 						.join("")}</dl>${limits}`,
-					{ title: __("Work details"), subtitle: __("Managed by your administrator."), icon: "building-2" }
+					{
+						title: __("Work details"),
+						subtitle: __("Managed by your administrator."),
+						icon: "building-2",
+					}
 				)}
 			</form>`);
 		this.draw_actions();
@@ -551,9 +670,15 @@ export class ProfileDetailsScreen {
 			: this.saved && !dirty
 			? callout(esc(__("Profile updated.")), { tone: "green", icon: "circle-check" })
 			: "";
-		this.$body.find(".evm-profile-message").html(message ? `<div class="evm-mt">${message}</div>` : "");
+		this.$body
+			.find(".evm-profile-message")
+			.html(message ? `<div class="evm-mt">${message}</div>` : "");
 		this.$body.find(".evm-profile-actions").html(
-			button({ label: __("Discard"), cls: "evm-profile-discard", disabled: !dirty || this.saving }) +
+			button({
+				label: __("Discard"),
+				cls: "evm-profile-discard",
+				disabled: !dirty || this.saving,
+			}) +
 				button({
 					label: __("Save Changes"),
 					icon: "check",

@@ -42,32 +42,54 @@ const CONFIG = {
 	api: {
 		ping: "frappe.ping",
 		// e_voucher_dashboard_api.py
-		dashboard_context: "slfl_erp_self_development.slfl_erp_self_development.e_voucher_dashboard_api.get_dashboard_context",
-		my_vouchers: "slfl_erp_self_development.slfl_erp_self_development.e_voucher_dashboard_api.get_my_vouchers",
-		vouchers_to_review: "slfl_erp_self_development.slfl_erp_self_development.e_voucher_dashboard_api.get_vouchers_to_review",
-		voucher_stats: "slfl_erp_self_development.slfl_erp_self_development.e_voucher_dashboard_api.get_voucher_stats",
-		timeline: "slfl_erp_self_development.slfl_erp_self_development.e_voucher_dashboard_api.get_e_voucher_timeline",
-		display_names: "slfl_erp_self_development.slfl_erp_self_development.e_voucher_dashboard_api.get_e_voucher_display_names",
+		dashboard_context:
+			"slfl_erp_self_development.slfl_erp_self_development.e_voucher_dashboard_api.get_dashboard_context",
+		my_vouchers:
+			"slfl_erp_self_development.slfl_erp_self_development.e_voucher_dashboard_api.get_my_vouchers",
+		vouchers_to_review:
+			"slfl_erp_self_development.slfl_erp_self_development.e_voucher_dashboard_api.get_vouchers_to_review",
+		voucher_stats:
+			"slfl_erp_self_development.slfl_erp_self_development.e_voucher_dashboard_api.get_voucher_stats",
+		timeline:
+			"slfl_erp_self_development.slfl_erp_self_development.e_voucher_dashboard_api.get_e_voucher_timeline",
+		display_names:
+			"slfl_erp_self_development.slfl_erp_self_development.e_voucher_dashboard_api.get_e_voucher_display_names",
 		// page/e_voucher_wizard/api.py
-		bootstrap: "slfl_erp_self_development.slfl_erp_self_development.page.e_voucher_wizard.api.get_bootstrap",
-		set_session_branch: "slfl_erp_self_development.slfl_erp_self_development.page.e_voucher_wizard.api.set_session_branch",
-		can_review: "slfl_erp_self_development.slfl_erp_self_development.page.e_voucher_wizard.api.can_review_e_voucher",
-		voucher_for_review: "slfl_erp_self_development.slfl_erp_self_development.page.e_voucher_wizard.api.get_e_voucher_for_review",
-		submit_review_decision: "slfl_erp_self_development.slfl_erp_self_development.page.e_voucher_wizard.api.submit_review_decision",
-		address_preview: "slfl_erp_self_development.slfl_erp_self_development.page.e_voucher_wizard.api.get_address_preview",
-		only_address: "slfl_erp_self_development.slfl_erp_self_development.page.e_voucher_wizard.api.get_only_address",
-		allocation_preview: "slfl_erp_self_development.slfl_erp_self_development.page.e_voucher_wizard.api.get_allocation_preview",
-		item_config: "slfl_erp_self_development.slfl_erp_self_development.page.e_voucher_wizard.api.get_item_evoucher_config",
-		eligible_approvers: "slfl_erp_self_development.slfl_erp_self_development.page.e_voucher_wizard.api.get_eligible_approvers",
-		create_e_voucher: "slfl_erp_self_development.slfl_erp_self_development.page.e_voucher_wizard.api.create_e_voucher",
+		bootstrap:
+			"slfl_erp_self_development.slfl_erp_self_development.page.e_voucher_wizard.api.get_bootstrap",
+		set_session_branch:
+			"slfl_erp_self_development.slfl_erp_self_development.page.e_voucher_wizard.api.set_session_branch",
+		can_review:
+			"slfl_erp_self_development.slfl_erp_self_development.page.e_voucher_wizard.api.can_review_e_voucher",
+		voucher_for_review:
+			"slfl_erp_self_development.slfl_erp_self_development.page.e_voucher_wizard.api.get_e_voucher_for_review",
+		submit_review_decision:
+			"slfl_erp_self_development.slfl_erp_self_development.page.e_voucher_wizard.api.submit_review_decision",
+		address_preview:
+			"slfl_erp_self_development.slfl_erp_self_development.page.e_voucher_wizard.api.get_address_preview",
+		only_address:
+			"slfl_erp_self_development.slfl_erp_self_development.page.e_voucher_wizard.api.get_only_address",
+		allocation_preview:
+			"slfl_erp_self_development.slfl_erp_self_development.page.e_voucher_wizard.api.get_allocation_preview",
+		item_config:
+			"slfl_erp_self_development.slfl_erp_self_development.page.e_voucher_wizard.api.get_item_evoucher_config",
+		eligible_approvers:
+			"slfl_erp_self_development.slfl_erp_self_development.page.e_voucher_wizard.api.get_eligible_approvers",
+		create_e_voucher:
+			"slfl_erp_self_development.slfl_erp_self_development.page.e_voucher_wizard.api.create_e_voucher",
 		// slcpl_erpnext_app (only through frappe.desk.search.search_link)
-		address_query: "slcpl_erpnext_app.slcpl_erpnext_app.doctype.e_voucher.e_voucher.address_query",
+		address_query:
+			"slcpl_erpnext_app.slcpl_erpnext_app.doctype.e_voucher.e_voucher.address_query",
 		// e_voucher_profile_api.py
-		my_profile: "slfl_erp_self_development.slfl_erp_self_development.e_voucher_profile_api.get_my_profile",
-		update_my_profile: "slfl_erp_self_development.slfl_erp_self_development.e_voucher_profile_api.update_my_profile",
+		my_profile:
+			"slfl_erp_self_development.slfl_erp_self_development.e_voucher_profile_api.get_my_profile",
+		update_my_profile:
+			"slfl_erp_self_development.slfl_erp_self_development.e_voucher_profile_api.update_my_profile",
 		// e_voucher_notifications.py
-		bell_notifications: "slfl_erp_self_development.slfl_erp_self_development.e_voucher_notifications.get_bell_notifications",
-		mark_bell_read: "slfl_erp_self_development.slfl_erp_self_development.e_voucher_notifications.mark_bell_notifications_read",
+		bell_notifications:
+			"slfl_erp_self_development.slfl_erp_self_development.e_voucher_notifications.get_bell_notifications",
+		mark_bell_read:
+			"slfl_erp_self_development.slfl_erp_self_development.e_voucher_notifications.mark_bell_notifications_read",
 		// Frappe core
 		search_link: "frappe.desk.search.search_link",
 		get_doc: "frappe.client.get",
@@ -112,20 +134,36 @@ const CONFIG = {
 
 	// New Voucher wizard (SPA NewVoucher.vue).
 	wizard: {
-		steps: ["Company & Branch", "Expense Type", "Claimant", "Allocation", "Expenses", "Approver & Review"],
+		steps: [
+			"Company & Branch",
+			"Expense Type",
+			"Claimant",
+			"Allocation",
+			"Expenses",
+			"Approver & Review",
+		],
 		// Order types containing this word are charged to a Project.
 		operational_marker: "Operational",
 		employee_supplier_group: "Employee",
 		// Item filters per order type (the same map as e_voucher_rules.ITEM_TYPE_MAP).
 		item_type_filters: {
 			Administrative: { custom_item_type: "Administrative" },
-			"Operational Non-Reimbursable": { custom_item_type: "Operational", custom_is_reimbursable: 0 },
-			"Operational Reimbursable": { custom_item_type: "Operational", custom_is_reimbursable: 1 },
+			"Operational Non-Reimbursable": {
+				custom_item_type: "Operational",
+				custom_is_reimbursable: 0,
+			},
+			"Operational Reimbursable": {
+				custom_item_type: "Operational",
+				custom_is_reimbursable: 1,
+			},
 		},
 		// Card icon + hint per purchase type (others: "tag", no hint).
 		type_meta: {
 			Administrative: { icon: "briefcase", hint: "Charged to an Administrative Log" },
-			"Operational Non-Reimbursable": { icon: "hard-hat", hint: "Project expense, non-reimbursable" },
+			"Operational Non-Reimbursable": {
+				icon: "hard-hat",
+				hint: "Project expense, non-reimbursable",
+			},
 			"Operational Reimbursable": { icon: "wallet", hint: "Project expense, reimbursable" },
 		},
 		// Receipts: private, one file, no file browser / web link (as the SPA's uploader).
@@ -190,8 +228,20 @@ const CONFIG = {
 	// Bottom navigation; `label` is the top bar title, `short` the nav text;
 	// `requires` is a flag from get_dashboard_context.
 	nav: [
-		{ key: "mine", label: "My Vouchers", short: "Vouchers", icon: "file-text", requires: "can_send" },
-		{ key: "review", label: "Vouchers to Review", short: "To Review", icon: "clipboard-check", requires: "can_review" },
+		{
+			key: "mine",
+			label: "My Vouchers",
+			short: "Vouchers",
+			icon: "file-text",
+			requires: "can_send",
+		},
+		{
+			key: "review",
+			label: "Vouchers to Review",
+			short: "To Review",
+			icon: "clipboard-check",
+			requires: "can_review",
+		},
 		{ key: "profile", label: "Profile", short: "Profile", icon: "circle-user" },
 	],
 
@@ -211,7 +261,11 @@ try {
 }
 
 frappe.pages[CONFIG.page].on_page_load = function (wrapper) {
-	const page = frappe.ui.make_app_page({ parent: wrapper, title: __(CONFIG.title), single_column: true });
+	const page = frappe.ui.make_app_page({
+		parent: wrapper,
+		title: __(CONFIG.title),
+		single_column: true,
+	});
 	wrapper.evoucher_mobile = new EVoucherMobile(wrapper, page);
 	// Leaving for any Desk route must bring Desk's top bar back and stop the bell's polling.
 	$(wrapper).on("hide", () => {
@@ -298,7 +352,10 @@ class EVoucherMobile {
 							icon: "triangle-alert",
 							title: __("This screen isn't available"),
 							description: __("Go back to the list and try again."),
-							action: common.button({ label: __("Back to List"), data: { "evm-go": "" } }),
+							action: common.button({
+								label: __("Back to List"),
+								data: { "evm-go": "" },
+							}),
 						})
 					)
 				)
@@ -316,7 +373,11 @@ class EVoucherMobile {
 
 	// Same as go(), but replaces the current history entry (a redirect, not a step back).
 	replace(...parts) {
-		history.replaceState(null, null, this.route_url(...parts.filter((p) => p !== "" && p != null)));
+		history.replaceState(
+			null,
+			null,
+			this.route_url(...parts.filter((p) => p !== "" && p != null))
+		);
 		frappe.router.route();
 	}
 
@@ -402,10 +463,19 @@ class EVoucherMobile {
 		const $title = this.$root.find(".evm-topbar-title");
 		if (this.route.key === "voucher") {
 			// The voucher number links to its full Desk form (new tab).
-			$title.html(common.full_form_link(this.route.params.name, { label: this.route.params.name, icon: false }));
+			$title.html(
+				common.full_form_link(this.route.params.name, {
+					label: this.route.params.name,
+					icon: false,
+				})
+			);
 			return;
 		}
-		$title.text(meta.label ? __(meta.label) : __((items.find((i) => i.key === active) || {}).label || CONFIG.title));
+		$title.text(
+			meta.label
+				? __(meta.label)
+				: __((items.find((i) => i.key === active) || {}).label || CONFIG.title)
+		);
 	}
 
 	nav_items() {
@@ -438,7 +508,9 @@ class EVoucherMobile {
 					common.empty_state({
 						icon: "lock",
 						title: __("No access yet"),
-						description: __("You don't have access to E-Vouchers yet. Contact your administrator."),
+						description: __(
+							"You don't have access to E-Vouchers yet. Contact your administrator."
+						),
 					})
 				)
 			)}</div>`

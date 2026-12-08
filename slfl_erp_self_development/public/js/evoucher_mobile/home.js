@@ -58,7 +58,10 @@ function create_list(kind) {
 			list.notify();
 			const params = {};
 			for (const key of spec.filters) {
-				const value = typeof list.filters[key] === "string" ? list.filters[key].trim() : list.filters[key];
+				const value =
+					typeof list.filters[key] === "string"
+						? list.filters[key].trim()
+						: list.filters[key];
 				if (value) params[key] = value;
 			}
 			try {
@@ -153,9 +156,27 @@ const COPY = {
 function tiles_for(kind) {
 	const mine = kind === "mine";
 	return [
-		{ key: "total", label: mine ? "Total Vouchers" : "Total Assigned", icon: "file-text", tone: "blue", status: mine ? "" : "All" },
-		{ key: "approved", label: "Approved", icon: "circle-check", tone: "green", status: "Approved" },
-		{ key: "pending", label: mine ? "Pending" : "Awaiting You", icon: "clock", tone: "amber", status: mine ? "Pending" : "" },
+		{
+			key: "total",
+			label: mine ? "Total Vouchers" : "Total Assigned",
+			icon: "file-text",
+			tone: "blue",
+			status: mine ? "" : "All",
+		},
+		{
+			key: "approved",
+			label: "Approved",
+			icon: "circle-check",
+			tone: "green",
+			status: "Approved",
+		},
+		{
+			key: "pending",
+			label: mine ? "Pending" : "Awaiting You",
+			icon: "clock",
+			tone: "amber",
+			status: mine ? "Pending" : "",
+		},
 		{ key: "rejected", label: "Rejected", icon: "circle-x", tone: "red", status: "Rejected" },
 	];
 }
@@ -231,7 +252,9 @@ class HomeScreen {
 					empty_state({
 						icon: "lock",
 						title: __("No access yet"),
-						description: __("You don't have access to E-Vouchers yet. Contact your administrator."),
+						description: __(
+							"You don't have access to E-Vouchers yet. Contact your administrator."
+						),
 					})
 				)
 			);
@@ -244,7 +267,12 @@ class HomeScreen {
 		const ctx = this.app.context.data;
 		const actions =
 			this.kind === "mine" && ctx && ctx.can_send
-				? button({ label: __("New Voucher"), variant: "primary", frappe_icon: "file", data: { "evm-go": "new" } })
+				? button({
+						label: __("New Voucher"),
+						variant: "primary",
+						frappe_icon: "file",
+						data: { "evm-go": "new" },
+				  })
 				: "";
 		this.$header.html(page_header({ subtitle: esc(__(this.copy.subtitle)), actions }));
 	}
@@ -267,7 +295,11 @@ class HomeScreen {
 					tone: problem.is_network ? "gray" : "red",
 					title: problem.is_network ? problem.title : __("Couldn't load the dashboard"),
 					description: problem.message,
-					action: button({ label: __("Try again"), icon: "rotate-cw", cls: "evm-context-retry" }),
+					action: button({
+						label: __("Try again"),
+						icon: "rotate-cw",
+						cls: "evm-context-retry",
+					}),
 				})
 			)
 		);
@@ -280,7 +312,12 @@ class HomeScreen {
 		this.$body.html(`
 			<div class="evm-stack">
 				<ul class="evm-tiles" aria-label="${esc(__(this.copy.tiles_label))}"></ul>
-				${card(`${this.filters_html(mine)}<div class="evm-list-meta"></div><div class="evm-list-slot"></div>`, { flush: true })}
+				${card(
+					`${this.filters_html(
+						mine
+					)}<div class="evm-list-meta"></div><div class="evm-list-slot"></div>`,
+					{ flush: true }
+				)}
 			</div>`);
 		this.render_tiles();
 		this.render_list();
@@ -310,7 +347,9 @@ class HomeScreen {
 								<span class="evm-tile-label">${esc(__(tile.label))}</span>
 							</div>
 							<div class="evm-tile-value">${
-								stats ? esc(stats[tile.key]) : '<span class="evm-skel evm-skel-number"></span>'
+								stats
+									? esc(stats[tile.key])
+									: '<span class="evm-skel evm-skel-number"></span>'
 							}</div>
 						</button>
 					</li>`;
@@ -325,7 +364,9 @@ class HomeScreen {
 		const chips = config()
 			.status_filters.map(
 				(chip) => `
-				<button type="button" class="evm-chip ${f.status === chip.value ? "active" : ""}" data-status="${esc(chip.value)}"
+				<button type="button" class="evm-chip ${
+					f.status === chip.value ? "active" : ""
+				}" data-status="${esc(chip.value)}"
 					aria-pressed="${f.status === chip.value}">
 					${chip.color ? `<span class="evm-dot evm-dot-${chip.color}"></span>` : ""}${esc(__(chip.label))}
 				</button>`
@@ -339,20 +380,24 @@ class HomeScreen {
 					<input id="${id}" type="text" inputmode="search" enterkeyhint="search" autocomplete="off"
 						maxlength="${config().max_search_length}" placeholder="${__("Search by voucher no.")}"
 						class="evm-input evm-search-input" value="${esc(f.search)}">
-					<button type="button" class="evm-search-clear" aria-label="${__("Clear search")}" ${f.search ? "" : "hidden"}>${icon("x")}</button>
+					<button type="button" class="evm-search-clear" aria-label="${__("Clear search")}" ${
+			f.search ? "" : "hidden"
+		}>${icon("x")}</button>
 				</div>
 				${
 					mine
-						? `<div class="evm-date-range" role="group" aria-label="${__("Date range")}">
+						? `<div class="evm-date-range" role="group" aria-label="${__(
+								"Date range"
+						  )}">
 							<label class="evm-date"><span class="sr-only">${__("From date")}</span>
-								<input type="date" class="evm-input evm-from-date" title="${__("From date")}" value="${esc(f.from_date)}" ${
-								f.to_date ? `max="${esc(f.to_date)}"` : ""
-						  }></label>
+								<input type="date" class="evm-input evm-from-date" title="${__("From date")}" value="${esc(
+								f.from_date
+						  )}" ${f.to_date ? `max="${esc(f.to_date)}"` : ""}></label>
 							<span class="evm-muted" aria-hidden="true">–</span>
 							<label class="evm-date"><span class="sr-only">${__("To date")}</span>
-								<input type="date" class="evm-input evm-to-date" title="${__("To date")}" value="${esc(f.to_date)}" ${
-								f.from_date ? `min="${esc(f.from_date)}"` : ""
-						  }></label>
+								<input type="date" class="evm-input evm-to-date" title="${__("To date")}" value="${esc(
+								f.to_date
+						  )}" ${f.from_date ? `min="${esc(f.from_date)}"` : ""}></label>
 						</div>
 						<div class="evm-chips" role="group" aria-label="${__("Filter by status")}">${chips}</div>`
 						: ""
@@ -365,8 +410,14 @@ class HomeScreen {
 		const f = this.list.filters;
 		this.$body.find(".evm-search-input").val(f.search);
 		this.$body.find(".evm-search-clear").prop("hidden", !f.search);
-		this.$body.find(".evm-from-date").val(f.from_date).attr("max", f.to_date || null);
-		this.$body.find(".evm-to-date").val(f.to_date).attr("min", f.from_date || null);
+		this.$body
+			.find(".evm-from-date")
+			.val(f.from_date)
+			.attr("max", f.to_date || null);
+		this.$body
+			.find(".evm-to-date")
+			.val(f.to_date)
+			.attr("min", f.from_date || null);
 		this.$body.find(".evm-chip, .evm-tile").each((_, el) => {
 			const active = $(el).attr("data-status") === f.status;
 			$(el).toggleClass("active", active).attr("aria-pressed", String(active));
@@ -407,7 +458,9 @@ class HomeScreen {
 			this.list.load();
 		});
 		this.$root.on("click", ".evm-list-retry", () => this.list.load());
-		this.$root.on("click", ".evm-context-retry", () => this.app.context.reload().then(() => this.with_context()));
+		this.$root.on("click", ".evm-context-retry", () =>
+			this.app.context.reload().then(() => this.with_context())
+		);
 		this.$root.on("click", ".evm-page-prev", () => this.set_page(this.page - 1));
 		this.$root.on("click", ".evm-page-next", () => this.set_page(this.page + 1));
 	}
@@ -446,14 +499,20 @@ class HomeScreen {
 		if (list.error) {
 			$slot.html(
 				callout(
-					`${esc(list.error)}<button type="button" class="evm-link evm-list-retry">${__("Retry")}</button>`,
+					`${esc(list.error)}<button type="button" class="evm-link evm-list-retry">${__(
+						"Retry"
+					)}</button>`,
 					{ tone: "red", cls: "evm-list-error" }
 				)
 			);
 			return;
 		}
 		const dim = list.data && list.loading;
-		$slot.html(`<div class="evm-list-body ${dim ? "is-dim" : ""}">${this.rows_html()}${this.pager_html()}</div>`);
+		$slot.html(
+			`<div class="evm-list-body ${
+				dim ? "is-dim" : ""
+			}">${this.rows_html()}${this.pager_html()}</div>`
+		);
 	}
 
 	meta_html() {
@@ -472,11 +531,19 @@ class HomeScreen {
 				<span class="evm-list-count-text">
 					${
 						// stale rows predate the current filters, so don't call them "matching"
-						list.stale ? `<span class="evm-stale">${__("Showing last loaded results")}</span>` : esc(count)
+						list.stale
+							? `<span class="evm-stale">${__("Showing last loaded results")}</span>`
+							: esc(count)
 					}
 					${list.loading ? spinner() : ""}
 				</span>
-				${list.is_filtered ? `<button type="button" class="evm-text-btn evm-clear-filters">${__("Clear filters")}</button>` : ""}
+				${
+					list.is_filtered
+						? `<button type="button" class="evm-text-btn evm-clear-filters">${__(
+								"Clear filters"
+						  )}</button>`
+						: ""
+				}
 			</div>`;
 	}
 
@@ -500,7 +567,12 @@ class HomeScreen {
 				description: __(empty.text),
 				action:
 					this.kind === "mine"
-						? button({ label: __("Create your first voucher"), variant: "primary", icon: "plus", data: { "evm-go": "new" } })
+						? button({
+								label: __("Create your first voucher"),
+								variant: "primary",
+								icon: "plus",
+								data: { "evm-go": "new" },
+						  })
 						: "",
 			});
 		}
@@ -530,7 +602,9 @@ class HomeScreen {
 
 	// "Review" only for what still waits on the approver; decided vouchers are just viewed.
 	link_label(voucher) {
-		return this.kind === "review" && voucher.workflow_state !== config().pending_state ? "View" : this.copy.link_label;
+		return this.kind === "review" && voucher.workflow_state !== config().pending_state
+			? "View"
+			: this.copy.link_label;
 	}
 
 	// Client-side paging over the rows the list API already returned.
@@ -546,12 +620,12 @@ class HomeScreen {
 				<span>${__("Showing {0}–{1} of {2}", [start + 1, start + shown, data.length])}</span>
 				<nav class="evm-pager-nav" aria-label="${__("Pages")}">
 					<button type="button" class="evm-pager-btn evm-page-prev" aria-label="${__("Previous page")}" ${
-						this.page === 0 ? "disabled" : ""
-					}>${icon("chevron-left")}</button>
+			this.page === 0 ? "disabled" : ""
+		}>${icon("chevron-left")}</button>
 					<span class="evm-pager-pos">${this.page + 1} / ${count}</span>
 					<button type="button" class="evm-pager-btn evm-page-next" aria-label="${__("Next page")}" ${
-						this.page >= count - 1 ? "disabled" : ""
-					}>${icon("chevron-right")}</button>
+			this.page >= count - 1 ? "disabled" : ""
+		}>${icon("chevron-right")}</button>
 				</nav>
 			</div>`;
 	}

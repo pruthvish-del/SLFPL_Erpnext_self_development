@@ -57,7 +57,23 @@ E-Voucher Wizard and the mobile E-Voucher page — by porting it into SLFL's sel
 - 2026-12-08 ISSUE: Replay guard reads the request id with cache.get_value (no expires=True), so a
   repeat inside the same request/process misses; real retries are new HTTP requests and work. Same
   code as slc_self_dev; left as is for parity.
+- 2026-12-08 COMMIT: 75eadd9 "feat: E-Voucher Desk Wizard and mobile page for SLFL" on
+  feature/AI-002-e-voucher-wizard-mobile (pushed as sakshath-slcpl). develop created on GitHub from
+  main (d9932fb). PR #2 → develop —
+  https://github.com/pruthvish-del/SLFPL_Erpnext_self_development/pull/2
+- 2026-12-08 ISSUE→FIX: PR #2 checks failed. CI/Server: apt package mariadb-client-10.6 no longer
+  exists on ubuntu-latest (also failed on develop = main code) → ci.yml uses mariadb-client and
+  bench init --frappe-branch version-15 (same fix the team made on feature/AI-001 in Aug, never
+  merged to main). Linters: pre-commit (ruff 0.8.1, prettier 2.7.1, eslint) → ran the repo hooks on
+  the changed files: prettier reformatted the copied JS (indentation only), one empty catch got a
+  comment (eslint no-empty), test artifact reformatted.
+- 2026-12-08 DECISION: CI installs on a bare Frappe site, which can't have erpnext or the private
+  slcpl_erpnext_app. Dropped required_apps (the before_install slcpl check implies erpnext) and the
+  slcpl check is skipped when env CI is set (GitHub Actions). Rejected: adding erpnext to CI (slcpl
+  still unavailable).
+- 2026-12-08 TEST (slfpl.local): before_install blocks without slcpl_erpnext_app, passes with CI=true;
+  pre-commit all hooks pass on changed files; bench build PASS; API e2e 17/17 PASS.
 
 ## Open items
 - Configure E-Voucher Approvers, item flags and user roles on SLFL.
-- Push to GitHub (needs the sakshath-slcpl gh login), create develop, PR into develop.
+- Merge PR #2 into develop (Akshath), then develop → test/preprod → main.

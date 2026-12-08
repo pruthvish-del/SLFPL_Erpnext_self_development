@@ -70,9 +70,10 @@ export class VoucherDetailScreen {
 		this.cleanup = [];
 		// The review payload has no date / branch / company: fall back to the row the list
 		// already loaded for this voucher, if any (display only).
-		this.list_row = [...(voucher_lists.mine.data || []), ...(voucher_lists.review.data || [])].find(
-			(r) => r.name === this.name
-		);
+		this.list_row = [
+			...(voucher_lists.mine.data || []),
+			...(voucher_lists.review.data || []),
+		].find((r) => r.name === this.name);
 	}
 
 	render($el) {
@@ -113,7 +114,10 @@ export class VoucherDetailScreen {
 				this.doc = await call(api.get_doc, { doctype: config().doctype, name: this.name });
 				const files = await call(api.get_list, {
 					doctype: "File",
-					filters: { attached_to_doctype: config().doctype, attached_to_name: this.name },
+					filters: {
+						attached_to_doctype: config().doctype,
+						attached_to_name: this.name,
+					},
 					fields: ["name", "file_name", "file_url"],
 				});
 				this.attachments = files || [];
@@ -203,7 +207,11 @@ export class VoucherDetailScreen {
 	}
 
 	header_line() {
-		return [this.field("order_type"), this.field("branch"), this.field("date") && format_date(this.field("date"))]
+		return [
+			this.field("order_type"),
+			this.field("branch"),
+			this.field("date") && format_date(this.field("date")),
+		]
 			.filter(Boolean)
 			.join(" · ");
 	}
@@ -227,14 +235,19 @@ export class VoucherDetailScreen {
 			{ label: "Employee", value: this.with_id(this.names.employee_name, d.employee) },
 		];
 		if (d.actual_supplier_involved)
-			items.push({ label: "Actual Supplier", value: this.with_id(this.names.actual_supplier_name, d.actual_supplier) });
+			items.push({
+				label: "Actual Supplier",
+				value: this.with_id(this.names.actual_supplier_name, d.actual_supplier),
+			});
 		items.push(
 			d.order_type === config().administrative_type
 				? { label: "Admin Log", value: d.admin_log }
 				: { label: "Project", value: d.project }
 		);
-		if (d.transport_approval) items.push({ label: "Transport Approval", value: d.transport_approval });
-		if (d.freight_approval) items.push({ label: "Freight Approval", value: d.freight_approval });
+		if (d.transport_approval)
+			items.push({ label: "Transport Approval", value: d.transport_approval });
+		if (d.freight_approval)
+			items.push({ label: "Freight Approval", value: d.freight_approval });
 		items.push({ label: "Approver", value: this.names.approver_name || d.approver });
 		return this.known(items);
 	}
@@ -277,10 +290,16 @@ export class VoucherDetailScreen {
 		const bar = (cls) => `<div class="evm-skel ${cls}"></div>`;
 		return `
 			<div class="evm-stack" aria-busy="true" aria-label="${__("Loading")}">
-				${card(`<div class="evm-skel-split"><div>${bar("evm-skel-sm w-20")}${bar("evm-skel-lg w-40")}</div><div>${bar(
-					"evm-skel-sm w-16"
-				)}${bar("evm-skel-lg w-28")}</div></div>`)}
-				${card(`<div class="evm-skel-grid">${`<div>${bar("evm-skel-sm w-16")}${bar("evm-skel-md w-28")}</div>`.repeat(6)}</div>`)}
+				${card(
+					`<div class="evm-skel-split"><div>${bar("evm-skel-sm w-20")}${bar(
+						"evm-skel-lg w-40"
+					)}</div><div>${bar("evm-skel-sm w-16")}${bar("evm-skel-lg w-28")}</div></div>`
+				)}
+				${card(
+					`<div class="evm-skel-grid">${`<div>${bar("evm-skel-sm w-16")}${bar(
+						"evm-skel-md w-28"
+					)}</div>`.repeat(6)}</div>`
+				)}
 			</div>`;
 	}
 
@@ -288,7 +307,12 @@ export class VoucherDetailScreen {
 		const problem = describe_error(this.error);
 		const actions = [
 			problem.is_network || problem.kind === "server"
-				? button({ label: __("Try again"), icon: "rotate-cw", variant: "primary", cls: "evm-detail-retry" })
+				? button({
+						label: __("Try again"),
+						icon: "rotate-cw",
+						variant: "primary",
+						cls: "evm-detail-retry",
+				  })
 				: "",
 			button({ label: __("Back to List"), data: { "evm-go": "" } }),
 		].join("");
@@ -307,11 +331,17 @@ export class VoucherDetailScreen {
 		const approved = this.decision_result.decision === "Approve";
 		return card(`
 			<div class="evm-result">
-				<span class="evm-result-icon evm-tone-${approved ? "green" : "red"}">${icon(approved ? "circle-check" : "circle-x")}</span>
+				<span class="evm-result-icon evm-tone-${approved ? "green" : "red"}">${icon(
+			approved ? "circle-check" : "circle-x"
+		)}</span>
 				<h2 class="evm-result-title">${approved ? __("Approved successfully") : __("Rejected")}</h2>
 				<p class="evm-result-sub">${esc(this.name)}</p>
 				<div class="evm-result-pill">${status_pill(this.decision_result.workflow_state)}</div>
-				<div class="evm-result-actions">${button({ label: __("Back to the List"), variant: "primary", data: { "evm-go": "" } })}</div>
+				<div class="evm-result-actions">${button({
+					label: __("Back to the List"),
+					variant: "primary",
+					data: { "evm-go": "" },
+				})}</div>
 			</div>`);
 	}
 
@@ -326,7 +356,9 @@ export class VoucherDetailScreen {
 						<div class="evm-label">${__("Employee")}</div>
 						<div class="evm-summary-name">${esc(this.names.employee_name || d.employee || "—")}</div>
 						${
-							this.names.employee_name && d.employee && this.names.employee_name !== d.employee
+							this.names.employee_name &&
+							d.employee &&
+							this.names.employee_name !== d.employee
 								? `<div class="evm-muted">${esc(d.employee)}</div>`
 								: ""
 						}
@@ -340,7 +372,12 @@ export class VoucherDetailScreen {
 			${
 				summary.length
 					? `<dl class="evm-dl evm-dl-summary">${summary
-							.map((item) => `<div><dt>${esc(__(item.label))}</dt><dd>${esc(item.value || "—")}</dd></div>`)
+							.map(
+								(item) =>
+									`<div><dt>${esc(__(item.label))}</dt><dd>${esc(
+										item.value || "—"
+									)}</dd></div>`
+							)
 							.join("")}</dl>`
 					: ""
 			}`);
@@ -349,12 +386,20 @@ export class VoucherDetailScreen {
 		const e = this.eligibility;
 		// No "Approval Information" box for the approver: they already know they are the
 		// approver, and the server enforces the threshold on Approve.
-		if (!this.can_review && !this.is_own_voucher && e && e.reason && e.reason !== "not_pending") {
+		if (
+			!this.can_review &&
+			!this.is_own_voucher &&
+			e &&
+			e.reason &&
+			e.reason !== "not_pending"
+		) {
 			// Why there's no decision bar; never shown to the sender of their own voucher.
 			note = callout(esc(e.message), { tone: "blue" });
 		}
 
-		return `<div class="evm-stack">${summary_card}${note}${card(this.tabs_html(), { flush: true })}</div>`;
+		return `<div class="evm-stack">${summary_card}${note}${card(this.tabs_html(), {
+			flush: true,
+		})}</div>`;
 	}
 
 	tabs_html() {
@@ -362,7 +407,9 @@ export class VoucherDetailScreen {
 			const active = tab.key === this.active_tab;
 			const count = tab.count ? tab.count(this) : null;
 			return `
-				<button type="button" role="tab" id="evm-tab-${tab.key}" class="evm-tab ${active ? "active" : ""}" data-tab="${tab.key}"
+				<button type="button" role="tab" id="evm-tab-${tab.key}" class="evm-tab ${
+				active ? "active" : ""
+			}" data-tab="${tab.key}"
 					aria-selected="${active}" aria-controls="evm-panel-${tab.key}" tabindex="${active ? 0 : -1}">
 					${esc(__(tab.label))}${count != null ? `<span class="evm-tab-count">${count}</span>` : ""}
 				</button>`;
@@ -376,7 +423,12 @@ export class VoucherDetailScreen {
 			${panel(
 				"details",
 				`<dl class="evm-dl evm-dl-details">${this.detail_items()
-					.map((item) => `<div><dt>${esc(__(item.label))}</dt><dd>${esc(item.value || "—")}</dd></div>`)
+					.map(
+						(item) =>
+							`<div><dt>${esc(__(item.label))}</dt><dd>${esc(
+								item.value || "—"
+							)}</dd></div>`
+					)
 					.join("")}</dl>`,
 				"evm-panel-pad"
 			)}
@@ -391,26 +443,37 @@ export class VoucherDetailScreen {
 		const rows = this.doc.expense_details || [];
 		return `
 			<ul class="evm-item-cards">${rows.map((row) => this.item_card_html(row)).join("")}</ul>
-			<div class="evm-items-total">${esc(rows.length === 1 ? __("1 item") : __("{0} items", [rows.length]))} · ${__(
-				"Total"
-			)} <span class="evm-total-amount">${esc(format_currency(this.doc.total_amount))}</span></div>`;
+			<div class="evm-items-total">${esc(
+				rows.length === 1 ? __("1 item") : __("{0} items", [rows.length])
+			)} · ${__("Total")} <span class="evm-total-amount">${esc(
+			format_currency(this.doc.total_amount)
+		)}</span></div>`;
 	}
 
 	item_card_html(row) {
 		const c = config().items;
 		const frappe_icon = (name) => frappe.utils.icon(name, "xs");
 		const line = (icon_name, text) =>
-			text ? `<div class="evm-item-line">${frappe_icon(icon_name)}<span>${esc(text)}</span></div>` : "";
+			text
+				? `<div class="evm-item-line">${frappe_icon(icon_name)}<span>${esc(
+						text
+				  )}</span></div>`
+				: "";
 		// The code is the title when there is no separate name; then it isn't repeated below.
 		const has_name = row.item_name && row.item_name !== row.item_code;
-		const meta = [has_name ? row.item_code : "", row.uom, format_date(row.expense_date)].filter(Boolean).join(" · ");
-		const places = [row.from_location, row.to_location].filter(Boolean).join(` ${c.range_arrow} `);
+		const meta = [has_name ? row.item_code : "", row.uom, format_date(row.expense_date)]
+			.filter(Boolean)
+			.join(" · ");
+		const places = [row.from_location, row.to_location]
+			.filter(Boolean)
+			.join(` ${c.range_arrow} `);
 		const tags = c.tags
 			.filter((t) => row[t.field])
 			.map(
-				(t) => `<span class="indicator-pill gray no-indicator-dot evm-item-tag"><span class="evm-item-tag-key">${esc(
-					__(t.label)
-				)}</span>${esc(row[t.field])}</span>`
+				(t) =>
+					`<span class="indicator-pill gray no-indicator-dot evm-item-tag"><span class="evm-item-tag-key">${esc(
+						__(t.label)
+					)}</span>${esc(row[t.field])}</span>`
 			)
 			.join("");
 		const description = strip_html(row.description);
@@ -425,18 +488,28 @@ export class VoucherDetailScreen {
 				${line(c.icons.locations, places)}
 				${
 					tags || row.address
-						? `<div class="evm-item-refs">${tags}${row.address ? `<span class="evm-item-address">${esc(row.address)}</span>` : ""}</div>`
+						? `<div class="evm-item-refs">${tags}${
+								row.address
+									? `<span class="evm-item-address">${esc(row.address)}</span>`
+									: ""
+						  }</div>`
 						: ""
 				}
 				${
 					description
-						? `<div><p class="evm-item-desc is-clamped" style="--evm-desc-lines: ${c.description_lines}">${esc(description)}</p>
-							<button type="button" class="btn btn-link btn-xs evm-desc-toggle" aria-expanded="false" hidden>${__("more")}</button></div>`
+						? `<div><p class="evm-item-desc is-clamped" style="--evm-desc-lines: ${
+								c.description_lines
+						  }">${esc(description)}</p>
+							<button type="button" class="btn btn-link btn-xs evm-desc-toggle" aria-expanded="false" hidden>${__(
+								"more"
+							)}</button></div>`
 						: ""
 				}
 				${
 					row.attachment
-						? `<div class="evm-item-foot"><a class="btn btn-default btn-xs evm-item-receipt" href="${esc(row.attachment)}" target="_blank"
+						? `<div class="evm-item-foot"><a class="btn btn-default btn-xs evm-item-receipt" href="${esc(
+								row.attachment
+						  )}" target="_blank"
 							rel="noopener" title="${esc(__("Open receipt"))}">${frappe_icon(c.icons.receipt)}<span>${esc(
 								row.attachment.split("/").pop()
 						  )}</span></a></div>`
@@ -448,7 +521,9 @@ export class VoucherDetailScreen {
 	// "more" only where a description is really cut off; measured while the Items panel is shown.
 	update_clamps() {
 		this.$root.find("#evm-panel-items .evm-item-desc.is-clamped").each((_, el) => {
-			$(el).siblings(".evm-desc-toggle").prop("hidden", el.scrollHeight <= el.clientHeight + 1);
+			$(el)
+				.siblings(".evm-desc-toggle")
+				.prop("hidden", el.scrollHeight <= el.clientHeight + 1);
 		});
 	}
 
@@ -456,11 +531,14 @@ export class VoucherDetailScreen {
 		const $desc = $(button).siblings(".evm-item-desc");
 		const open = $desc.hasClass("is-clamped");
 		$desc.toggleClass("is-clamped", !open);
-		$(button).text(open ? __("less") : __("more")).attr("aria-expanded", String(open));
+		$(button)
+			.text(open ? __("less") : __("more"))
+			.attr("aria-expanded", String(open));
 	}
 
 	attachments_html() {
-		if (!this.attachments.length) return empty_state({ icon: "paperclip", title: __("No attachments") });
+		if (!this.attachments.length)
+			return empty_state({ icon: "paperclip", title: __("No attachments") });
 		return `<ul class="evm-file-list">${this.attachments
 			.map(
 				(file) => `
@@ -481,14 +559,23 @@ export class VoucherDetailScreen {
 		const t = this.timeline;
 		if (t.loading && !t.entries) {
 			const row = `<div class="evm-tl-skel"><div class="evm-skel evm-tl-skel-dot"></div><div class="evm-skel-lines"><div class="evm-skel evm-skel-line w-40"></div><div class="evm-skel evm-skel-line w-60"></div></div></div>`;
-			$slot.html(`<div aria-busy="true" aria-label="${__("Loading activity")}">${row.repeat(3)}</div>`);
+			$slot.html(
+				`<div aria-busy="true" aria-label="${__("Loading activity")}">${row.repeat(
+					3
+				)}</div>`
+			);
 			return;
 		}
 		if (t.error) {
 			$slot.html(
-				callout(`${esc(t.error)}<button type="button" class="evm-link evm-timeline-retry">${__("Retry")}</button>`, {
-					tone: "red",
-				})
+				callout(
+					`${esc(t.error)}<button type="button" class="evm-link evm-timeline-retry">${__(
+						"Retry"
+					)}</button>`,
+					{
+						tone: "red",
+					}
+				)
 			);
 			return;
 		}
@@ -508,9 +595,9 @@ export class VoucherDetailScreen {
 						<div class="evm-tl-body">
 							<p class="evm-tl-text"><span class="evm-strong">${esc(__(look.label))}</span>
 								<span class="evm-muted"> ${__("by")} ${esc(entry.user_name || entry.user)}</span></p>
-							<time class="evm-tl-time" datetime="${esc(entry.timestamp)}" title="${esc(time_ago(entry.timestamp))}">${esc(
-								format_datetime(entry.timestamp)
-							)}</time>
+							<time class="evm-tl-time" datetime="${esc(entry.timestamp)}" title="${esc(
+						time_ago(entry.timestamp)
+					)}">${esc(format_datetime(entry.timestamp))}</time>
 							${entry.remark ? `<p class="evm-tl-remark">${esc(entry.remark)}</p>` : ""}
 						</div>
 					</li>`;
@@ -528,7 +615,15 @@ export class VoucherDetailScreen {
 		const loading = this.deciding ? "is-loading" : "";
 		this.$bar.html(`
 			<div class="evm-decision-bar">
-				${this.decision_error ? callout(esc(this.decision_error), { tone: "red", role: "alert", cls: "evm-decision-error" }) : ""}
+				${
+					this.decision_error
+						? callout(esc(this.decision_error), {
+								tone: "red",
+								role: "alert",
+								cls: "evm-decision-error",
+						  })
+						: ""
+				}
 				<div class="evm-decision-buttons">
 					${button({
 						label: __("Reject"),
@@ -555,9 +650,15 @@ export class VoucherDetailScreen {
 	bind_events() {
 		this.$root.on("click", ".evm-detail-retry", () => this.load());
 		this.$root.on("click", ".evm-timeline-retry", () => this.load_timeline());
-		this.$root.on("click", ".evm-decide", (e) => this.decide($(e.currentTarget).attr("data-decision")));
-		this.$root.on("click", ".evm-tab", (e) => this.select_tab($(e.currentTarget).attr("data-tab")));
-		this.$root.on("click", ".evm-desc-toggle", (e) => this.toggle_description(e.currentTarget));
+		this.$root.on("click", ".evm-decide", (e) =>
+			this.decide($(e.currentTarget).attr("data-decision"))
+		);
+		this.$root.on("click", ".evm-tab", (e) =>
+			this.select_tab($(e.currentTarget).attr("data-tab"))
+		);
+		this.$root.on("click", ".evm-desc-toggle", (e) =>
+			this.toggle_description(e.currentTarget)
+		);
 		this.$root.on("keydown", ".evm-tab", (e) => {
 			if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
 			e.preventDefault();
@@ -574,7 +675,9 @@ export class VoucherDetailScreen {
 		this.active_tab = key;
 		this.$root.find(".evm-tab").each((_, el) => {
 			const active = $(el).attr("data-tab") === key;
-			$(el).toggleClass("active", active).attr({ "aria-selected": String(active), tabindex: active ? 0 : -1 });
+			$(el)
+				.toggleClass("active", active)
+				.attr({ "aria-selected": String(active), tabindex: active ? 0 : -1 });
 		});
 		this.$root.find(".evm-panel").each((_, el) => {
 			el.hidden = el.id !== `evm-panel-${key}`;
