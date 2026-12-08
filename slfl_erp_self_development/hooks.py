@@ -11,6 +11,8 @@ fixtures = [{"dt": "Client Script", "filters": [["dt", "=", "Shipment 3PL"]]}]
 # Apps
 # ------------------
 
+# erpnext + slcpl_erpnext_app are checked in install.before_install (slcpl_erpnext_app is
+# private, so required_apps can't resolve it; the CI test site has neither).
 # required_apps = []
 
 # Each item in the list will be shown as an app in the apps page
@@ -85,7 +87,7 @@ fixtures = [{"dt": "Client Script", "filters": [["dt", "=", "Shipment 3PL"]]}]
 # Installation
 # ------------
 
-# before_install = "slfl_erp_self_development.install.before_install"
+before_install = "slfl_erp_self_development.install.before_install"
 # after_install = "slfl_erp_self_development.install.after_install"
 
 # Uninstallation
@@ -139,6 +141,14 @@ fixtures = [{"dt": "Client Script", "filters": [["dt", "=", "Shipment 3PL"]]}]
 # Document Events
 # ---------------
 # Hook on document methods and events
+
+# E-Voucher (doctype from slcpl_erpnext_app): in-app Notification Log alerts when its workflow state
+# changes. Only adds notifications; never blocks the save (failures are logged and swallowed).
+doc_events = {
+	"E-Voucher": {
+		"on_change": "slfl_erp_self_development.slfl_erp_self_development.e_voucher_notifications.notify_on_workflow_change",
+	},
+}
 
 # doc_events = {
 # 	"*": {

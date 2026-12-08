@@ -1,0 +1,531 @@
+/* E-Voucher Wizard — all rules prefixed .evw- (design doc §3.2) */
+
+.evw-wrapper {
+	max-width: 900px;
+	margin: 0 auto;
+	padding-bottom: 24px;
+}
+
+/* Context bar */
+.evw-context-bar {
+	display: flex;
+	gap: 10px;
+	flex-wrap: wrap;
+	margin-bottom: 18px;
+}
+
+.evw-chip {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 4px 10px;
+	border-radius: 12px;
+	background: var(--control-bg);
+	color: var(--text-muted);
+	font-size: 12px;
+}
+
+.evw-chip strong {
+	color: var(--text-color);
+	font-weight: 600;
+}
+
+
+/* =========================================================
+   Step tracker
+   ========================================================= */
+
+.evw-step-tracker {
+	display: flex;
+	align-items: center;
+	margin-bottom: 24px;
+}
+
+.evw-step-tracker .evw-step {
+	display: flex;
+	align-items: center;
+	flex: 1;
+}
+
+.evw-step-tracker .evw-step:last-child {
+	flex: 0 0 auto;
+}
+
+.evw-step-circle {
+	width: 28px;
+	height: 28px;
+	min-width: 28px;
+	border-radius: 50%;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 12px;
+	font-weight: 600;
+
+	/* Frappe standard */
+	background: var(--control-bg);
+	color: var(--text-muted);
+}
+
+/* Active step */
+.evw-step.evw-step-active .evw-step-circle {
+	background: var(--gray-900);
+	color: #fff;
+}
+
+/* Completed step — also black */
+.evw-step.evw-step-complete .evw-step-circle {
+	background: var(--gray-900);
+	color: #fff;
+}
+
+.evw-step.evw-step-complete {
+	cursor: pointer;
+}
+
+.evw-step-label {
+	margin-left: 8px;
+	font-size: 12px;
+	color: var(--text-muted);
+	white-space: nowrap;
+}
+
+.evw-step-active .evw-step-label {
+	color: var(--text-color);
+	font-weight: 600;
+}
+
+.evw-step-connector {
+	flex: 1;
+	height: 2px;
+
+	/* Frappe neutral border */
+	background: var(--border-color);
+
+	margin: 0 8px;
+}
+
+
+/* =========================================================
+   Callouts
+   ========================================================= */
+
+.evw-callout {
+	display: flex;
+	align-items: flex-start;
+	gap: 8px;
+	padding: 10px 12px;
+	border-radius: 6px;
+	font-size: 13px;
+	margin-bottom: 16px;
+}
+
+.evw-callout-info {
+	background: #e9f0fd;
+	border: 1px solid #d6e4fb;
+	color: #171717;
+}
+
+.evw-callout-success {
+	background: #edf6ee;
+	border: 1px solid #dcecdf;
+	color: #171717;
+}
+
+.evw-callout-warning {
+	background: #fff8e6;
+	border: 1px solid #f5e2ac;
+	color: #171717;
+}
+
+.evw-guide-icon {
+	display: inline-flex;
+	flex-shrink: 0;
+	margin-right: 8px;
+}
+
+
+/* =========================================================
+   Type cards (step 1)
+   ========================================================= */
+
+.evw-type-cards {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+	gap: 12px;
+	margin-bottom: 16px;
+}
+
+.evw-type-card {
+	border: 1px solid var(--border-color);
+	border-radius: 8px;
+	padding: 14px;
+	cursor: pointer;
+}
+
+.evw-type-card:hover {
+	border-color: var(--gray-500);
+}
+
+.evw-type-card.evw-selected {
+	border-color: var(--gray-900);
+	box-shadow: 0 0 0 1px var(--gray-900);
+}
+
+.evw-type-card-title {
+	font-weight: 600;
+	margin-bottom: 4px;
+}
+
+.evw-type-card-desc {
+	font-size: 12px;
+	color: var(--text-muted);
+}
+
+
+/* =========================================================
+   Address preview
+   ========================================================= */
+
+.evw-address-preview {
+	border: 1px dashed var(--border-color);
+	border-radius: 6px;
+	padding: 10px;
+	font-size: 12px;
+	color: var(--text-muted);
+	margin-top: 6px;
+}
+
+
+/* =========================================================
+   Allocation detail card
+   ========================================================= */
+
+.evw-detail-card {
+	border: 1px solid var(--border-color);
+	border-radius: 6px;
+	padding: 10px;
+	margin-top: 8px;
+	font-size: 12px;
+}
+
+.evw-detail-card dt {
+	color: var(--text-muted);
+}
+
+.evw-detail-card dd {
+	margin-bottom: 4px;
+}
+
+
+/* =========================================================
+   Expense row detail area
+   ========================================================= */
+
+.evw-row-details {
+	margin-top: 12px;
+}
+
+.evw-row-detail-card {
+	border: 1px solid var(--border-color);
+	border-radius: 6px;
+	padding: 12px;
+	margin-bottom: 10px;
+	background: var(--fg-color);
+}
+
+.evw-row-detail-card:last-child {
+	margin-bottom: 0;
+}
+
+.evw-row-detail-fields {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 12px;
+}
+
+@media (max-width: 768px) {
+	.evw-row-detail-fields {
+		grid-template-columns: 1fr;
+	}
+}
+
+
+/* =========================================================
+   Grid status chips
+   ========================================================= */
+
+.evw-row-status {
+	display: inline-block;
+	padding: 2px 8px;
+	border-radius: 10px;
+	font-size: 11px;
+	font-weight: 600;
+}
+
+.evw-row-status-complete {
+	background: #edf6ee;
+	color: #1a7431;
+}
+
+.evw-row-status-incomplete {
+	background: #fff3e0;
+	color: #a15c00;
+}
+
+
+/* =========================================================
+   Sticky total bar
+   ========================================================= */
+
+.evw-total-bar {
+	position: sticky;
+	bottom: 56px;
+	background: var(--fg-color);
+	border: 1px solid var(--border-color);
+	border-radius: 6px;
+	padding: 10px 14px;
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	margin-top: 10px;
+}
+
+.evw-total-bar .evw-total-figure {
+	font-size: 18px;
+	font-weight: 700;
+}
+
+
+/* =========================================================
+   Approver eligibility cards
+   ========================================================= */
+
+.evw-approver-list {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.evw-approver-card {
+	border: 1px solid var(--border-color);
+	border-radius: 6px;
+	padding: 10px 12px;
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+
+	background: var(--fg-color);
+	color: var(--text-color);
+
+	cursor: pointer;
+	transition:
+		border-color 0.15s ease,
+		box-shadow 0.15s ease,
+		background 0.15s ease;
+}
+
+.evw-approver-card:hover {
+	border-color: var(--gray-500);
+	background: var(--subtle-fg);
+}
+
+/* Selected eligible approver */
+.evw-approver-card.evw-selected {
+	border-color: var(--gray-900);
+	box-shadow: 0 0 0 1px var(--gray-900);
+	background: var(--fg-color);
+}
+
+/* Ineligible approver */
+.evw-approver-card.evw-ineligible {
+	opacity: 0.6;
+	cursor: not-allowed;
+	background: var(--subtle-fg);
+}
+
+.evw-approver-card.evw-ineligible:hover {
+	border-color: var(--border-color);
+	background: var(--subtle-fg);
+}
+
+.evw-approver-reason {
+	font-size: 11px;
+	color: var(--text-muted);
+	margin-top: 3px;
+}
+
+
+/* =========================================================
+   Approver status indicators
+   ========================================================= */
+
+.evw-approver-status {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	font-size: 11px;
+	font-weight: 500;
+}
+
+.evw-approver-status-eligible {
+	color: var(--text-muted);
+}
+
+.evw-approver-status-ineligible {
+	color: var(--text-muted);
+}
+
+
+/* =========================================================
+   Recap sections
+   ========================================================= */
+
+.evw-recap-card {
+	border: 1px solid var(--border-color);
+	border-radius: 6px;
+	padding: 12px;
+	margin-bottom: 12px;
+}
+
+.evw-recap-card-header {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	margin-bottom: 6px;
+}
+
+
+/* Labelled link fields (make_link_field): label directly above the input, even gaps */
+.evw-field {
+	margin-bottom: 14px;
+}
+
+.evw-field .form-group {
+	margin-bottom: 0;
+}
+
+.evw-field .control-label {
+	margin-bottom: 4px;
+}
+
+/* An address preview belongs to the field right above it */
+.evw-field + .evw-address-preview {
+	margin-top: -6px;
+	margin-bottom: 14px;
+}
+
+/* Checkbox rows start level with the first field of the other column */
+.evw-step-body .checkbox {
+	margin-top: 0;
+}
+
+/* Approver choice (create mode, last step): a required input, kept apart from the recap */
+.evw-approver-section {
+	border: 1px solid var(--primary, #2490ef);
+	border-left-width: 4px;
+	border-radius: 8px;
+	background: var(--subtle-accent, #f4f8fd);
+	padding: 16px;
+	margin-bottom: 28px;
+}
+
+.evw-approver-section.is-selected {
+	border-color: var(--green-500, #28a745);
+	background: var(--fg-color);
+}
+
+.evw-approver-section-title {
+	font-size: 15px;
+	font-weight: 600;
+	margin-bottom: 4px;
+}
+
+.evw-approver-section-help {
+	font-size: 12px;
+	color: var(--text-muted);
+	margin-bottom: 10px;
+}
+
+.evw-section-heading {
+	font-size: 15px;
+	font-weight: 600;
+	padding-top: 16px;
+	border-top: 1px solid var(--border-color);
+}
+
+.evw-section-subheading {
+	font-size: 12px;
+	color: var(--text-muted);
+	margin-bottom: 12px;
+}
+
+/* =========================================================
+   Navigation bar (Back / Next)
+   ========================================================= */
+
+/* Back / Next bar, shown above the step body (below the step tracker). */
+.evw-footer-bar {
+	display: flex;
+	justify-content: space-between;
+	padding: 10px 0;
+	margin-bottom: 16px;
+	border-bottom: 1px solid var(--border-color);
+}
+
+
+/* =========================================================
+   Empty states
+   ========================================================= */
+
+.evw-empty-state {
+	text-align: center;
+	padding: 32px 16px;
+	color: var(--text-muted);
+}
+
+
+/* =========================================================
+   Success screen
+   ========================================================= */
+
+.evw-success-screen {
+	text-align: center;
+	padding: 48px 16px;
+}
+
+.evw-success-icon {
+	width: 56px;
+	height: 56px;
+	border-radius: 50%;
+	background: #edf6ee;
+	border: 1px solid #dcecdf;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	margin: 0 auto 16px;
+}
+/* Receipt cell: the attached file's name under the Attach/Replace button. */
+.evw-attachment-link {
+	margin-top: 4px;
+	max-width: 180px;
+	font-size: 12px;
+}
+.evw-attachment-link a,
+.evw-attachment-link > span {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	color: var(--text-color);
+}
+.evw-attachment-link a:hover span {
+	text-decoration: underline;
+}
+.evw-attachment-link span {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.evw-attachment-link .icon {
+	flex-shrink: 0;
+}

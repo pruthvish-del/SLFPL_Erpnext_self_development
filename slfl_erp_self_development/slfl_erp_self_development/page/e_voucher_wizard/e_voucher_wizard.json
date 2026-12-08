@@ -1,0 +1,31 @@
+{
+ "content": null,
+ "creation": "2026-08-30 00:00:00.000000",
+ "docstatus": 0,
+ "doctype": "Page",
+ "icon": "small-file",
+ "idx": 0,
+ "modified": "2026-10-23 12:30:00.000000",
+ "modified_by": "Administrator",
+ "module": "SLFL ERP Self Development",
+ "name": "e-voucher-wizard",
+ "owner": "Administrator",
+ "page_name": "e-voucher-wizard",
+ "roles": [
+  {
+   "role": "Employee"
+  },
+  {
+   "role": "System Manager"
+  },
+  {
+   "role": "13A-Evoucher Create"
+  },
+  {
+   "role": "13B-Evoucher Approve"
+  }
+ ],
+ "standard": "Yes",
+ "system_page": 0,
+ "title": "E-Voucher Wizard"
+}

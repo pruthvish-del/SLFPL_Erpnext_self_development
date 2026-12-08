@@ -1,0 +1,2385 @@
+/* E-Voucher Desk page (page/evoucher_mobile). Mobile-only layout.
+   Desk loads a page's CSS once and keeps it for the whole session, so every rule is scoped:
+   the Desk-hiding block to body.evm-desk-hidden (set only while this page is shown), the rest
+   to .evm-app. Colours use Desk's theme variables, so Desk's light / dark switch applies.
+   Buttons are Frappe's own (.btn-primary / .btn-default); interactive accents use Frappe's
+   neutral variables, never a brand colour. From CONFIG (set on .evm-app): --evm-max-width. */
+
+/* ===================== Desk-hiding block (the only one) =====================
+   Hides Desk's top bar, page head and sidebar on /app/evoucher_mobile only.
+   Depends on Desk class names: recheck after every Frappe upgrade. */
+body.evm-desk-hidden {
+	--navbar-height: 0px;
+	--page-head-height: 0px;
+	overflow: hidden;
+}
+body.evm-desk-hidden .navbar,
+body.evm-desk-hidden .page-head,
+body.evm-desk-hidden .layout-side-section {
+	display: none !important;
+}
+/* =================== end of Desk-hiding block =================== */
+
+/* ----------------------------------------------------------------- tokens */
+.evm-app {
+	--evm-bg: var(--subtle-accent);
+	--evm-surface: var(--card-bg);
+	--evm-surface-2: var(--subtle-fg);
+	--evm-border: var(--border-color);
+	--evm-border-strong: var(--dark-border-color);
+	--evm-ink-9: var(--heading-color);
+	--evm-ink-8: var(--text-color);
+	--evm-ink-5: var(--text-muted);
+	--evm-ink-4: var(--text-light);
+	--evm-blue-bg: var(--bg-blue);
+	--evm-blue-ink: var(--text-on-blue);
+	--evm-green-bg: var(--bg-green);
+	--evm-green-ink: var(--text-on-green);
+	--evm-red-bg: var(--bg-red);
+	--evm-red-ink: var(--text-on-red);
+	--evm-amber-bg: var(--bg-yellow);
+	--evm-amber-ink: var(--text-on-yellow);
+	--evm-orange-bg: var(--bg-orange);
+	--evm-orange-ink: var(--text-on-orange);
+	--evm-gray-bg: var(--bg-gray);
+	--evm-gray-ink: var(--text-on-gray);
+	--evm-radius: 12px;
+	--evm-radius-sm: 8px;
+	--evm-shadow: 0 1px 2px 0 rgb(16 24 40 / 0.04), 0 1px 3px 0 rgb(16 24 40 / 0.06);
+	--evm-touch: 44px;
+
+	/* The page never scrolls: fixed shell, .evm-scroll is the only scroll region (as the SPA). */
+	position: fixed;
+	inset: 0;
+	z-index: 10;
+	color: var(--evm-ink-8);
+	background: var(--evm-surface-2);
+	font-size: 14px;
+	-webkit-font-smoothing: antialiased;
+}
+.evm-app *,
+.evm-app *::before,
+.evm-app *::after {
+	box-sizing: border-box;
+}
+.evm-app h1,
+.evm-app h2,
+.evm-app h3,
+.evm-app p {
+	margin: 0;
+}
+.evm-app a {
+	color: inherit;
+	text-decoration: none;
+}
+.evm-app .evm-icon {
+	width: 18px;
+	height: 18px;
+	flex-shrink: 0;
+}
+.evm-app .evm-min-0 {
+	min-width: 0;
+}
+.evm-app .evm-muted {
+	color: var(--evm-ink-5);
+}
+
+/* ----------------------------------------------------------------- shell: one phone column */
+.evm-app .evm-shell,
+.evm-app .evm-standalone {
+	width: 100%;
+	max-width: var(--evm-max-width);
+	height: 100%;
+	margin: 0 auto;
+	background: var(--evm-bg);
+	box-shadow: 0 0 0 1px var(--evm-border);
+}
+.evm-app .evm-shell {
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+}
+.evm-app .evm-standalone {
+	overflow-y: auto;
+}
+.evm-app .evm-topbar {
+	position: relative;
+	z-index: 20;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	height: 56px;
+	flex-shrink: 0;
+	padding: 0 16px;
+	border-bottom: 1px solid var(--evm-border);
+	background: var(--evm-surface);
+}
+.evm-app .evm-topbar-title {
+	min-width: 0;
+	font-size: 16px;
+	font-weight: 600;
+	color: var(--evm-ink-9);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.evm-app .evm-topbar-actions {
+	display: flex;
+	flex-shrink: 0;
+	align-items: center;
+	gap: 4px;
+}
+.evm-app .evm-scroll {
+	flex: 1;
+	min-height: 0;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+}
+.evm-app .evm-screen {
+	min-height: 100%;
+}
+.evm-app .evm-bottom-nav {
+	z-index: 20;
+	flex-shrink: 0;
+	border-top: 1px solid var(--evm-border);
+	background: var(--evm-surface);
+	padding-bottom: env(safe-area-inset-bottom);
+}
+.evm-app .evm-bottom-nav ul {
+	display: flex;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.evm-app .evm-bottom-nav li {
+	flex: 1;
+}
+.evm-app .evm-bottom-link {
+	display: flex;
+	height: 64px;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 4px;
+	font-size: 11px;
+	font-weight: 500;
+	color: var(--evm-ink-5);
+}
+.evm-app .evm-nav-icon {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 48px;
+	height: 28px;
+	border-radius: 999px;
+}
+.evm-app .evm-bottom-link .evm-icon {
+	width: 20px;
+	height: 20px;
+}
+/* Active item: Frappe's neutral selected look (as Desk's sidebar), not a brand colour. */
+.evm-app .evm-bottom-link.active {
+	color: var(--evm-ink-9);
+}
+.evm-app .evm-bottom-link.active .evm-nav-icon {
+	background: var(--btn-default-hover-bg);
+}
+
+/* ----------------------------------------------------------------- connection banner */
+.evm-app .evm-banner {
+	position: sticky;
+	top: 0;
+	z-index: 15;
+	border-bottom: 1px solid var(--evm-border);
+	background: var(--evm-amber-bg);
+	padding: 8px 16px;
+}
+.evm-app .evm-banner-inner {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+}
+.evm-app .evm-banner-icon {
+	color: var(--evm-amber-ink);
+}
+.evm-app .evm-banner-text {
+	flex: 1;
+	min-width: 0;
+	font-size: 14px;
+	color: var(--evm-ink-8);
+}
+
+/* ----------------------------------------------------------------- page + header */
+.evm-app .evm-page {
+	width: 100%;
+	padding: 20px 16px;
+}
+.evm-app .evm-stack > * + * {
+	margin-top: 16px;
+}
+.evm-app .evm-page-header {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 12px;
+	margin-bottom: 20px;
+}
+.evm-app .evm-page-header-main {
+	display: flex;
+	align-items: flex-start;
+	gap: 8px;
+	min-width: 0;
+}
+.evm-app .evm-page-header-actions {
+	display: flex;
+	flex-shrink: 0;
+	align-items: center;
+	gap: 8px;
+}
+.evm-app .evm-title-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+}
+.evm-app .evm-title-row + .evm-subtitle {
+	margin-top: 6px;
+}
+.evm-app .evm-subtitle {
+	font-size: 14px;
+	color: var(--evm-ink-5);
+}
+.evm-app .evm-icon-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: var(--evm-touch);
+	height: var(--evm-touch);
+	margin-left: -8px;
+	flex-shrink: 0;
+	border: 0;
+	border-radius: var(--evm-radius-sm);
+	background: transparent;
+	color: var(--evm-ink-8);
+	cursor: pointer;
+}
+.evm-app .evm-icon-btn:hover {
+	background: var(--evm-surface-2);
+}
+.evm-app .evm-icon-btn .evm-icon {
+	width: 20px;
+	height: 20px;
+}
+
+/* ----------------------------------------------------------------- card */
+.evm-app .evm-card {
+	overflow: hidden;
+	border: 1px solid var(--evm-border);
+	border-radius: var(--evm-radius);
+	background: var(--evm-surface);
+	box-shadow: var(--evm-shadow);
+}
+.evm-app .evm-card-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 12px 16px;
+	border-bottom: 1px solid var(--evm-border);
+}
+.evm-app .evm-card-heading {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	min-width: 0;
+}
+.evm-app .evm-card-icon {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 32px;
+	height: 32px;
+	flex-shrink: 0;
+	border-radius: var(--evm-radius-sm);
+	background: var(--evm-blue-bg);
+	color: var(--evm-blue-ink);
+}
+.evm-app .evm-card-icon .evm-icon {
+	width: 16px;
+	height: 16px;
+}
+.evm-app .evm-card-title {
+	font-size: 16px;
+	font-weight: 600;
+	color: var(--evm-ink-9);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.evm-app .evm-card-subtitle {
+	margin-top: 2px;
+	font-size: 14px;
+	color: var(--evm-ink-5);
+}
+.evm-app .evm-card-actions {
+	display: flex;
+	flex-shrink: 0;
+	align-items: center;
+	gap: 8px;
+}
+.evm-app .evm-card-body {
+	padding: 16px;
+}
+.evm-app .evm-card-footer {
+	padding: 12px 16px;
+	border-top: 1px solid var(--evm-border);
+	background: var(--evm-bg);
+}
+
+/* ----------------------------------------------------------------- buttons
+   Colours, hover, focus and dark mode come from Frappe's .btn-primary / .btn-default (and
+   .text-danger); this only adds the 44px touch target and icon spacing. */
+.evm-app .btn.evm-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	height: auto;
+	min-height: var(--evm-touch);
+	min-width: var(--evm-touch);
+	padding: 0 16px;
+	font-weight: 500;
+	white-space: nowrap;
+}
+.evm-app .btn.evm-btn .evm-icon {
+	width: 16px;
+	height: 16px;
+}
+.evm-app .btn.evm-btn.is-loading {
+	pointer-events: none;
+	opacity: 0.7;
+}
+/* Neutral Frappe focus ring for the page's own interactive elements (Frappe buttons have theirs). */
+.evm-app .evm-icon-btn:focus-visible,
+.evm-app .evm-chip:focus-visible,
+.evm-app .evm-pager-btn:focus-visible,
+.evm-app .evm-text-btn:focus-visible,
+.evm-app .evm-search-clear:focus-visible,
+.evm-app a:focus-visible {
+	outline: none;
+	box-shadow: var(--focus-default);
+}
+
+/* ----------------------------------------------------------------- empty state, callout, pill */
+.evm-app .evm-empty {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	padding: 48px 16px;
+	text-align: center;
+}
+.evm-app .evm-empty-icon {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 48px;
+	height: 48px;
+	border-radius: 999px;
+}
+.evm-app .evm-empty-icon .evm-icon {
+	width: 24px;
+	height: 24px;
+}
+.evm-app .evm-tone-gray {
+	background: var(--evm-gray-bg);
+	color: var(--evm-ink-5);
+}
+.evm-app .evm-tone-blue {
+	background: var(--evm-blue-bg);
+	color: var(--evm-blue-ink);
+}
+.evm-app .evm-tone-green {
+	background: var(--evm-green-bg);
+	color: var(--evm-green-ink);
+}
+.evm-app .evm-tone-red {
+	background: var(--evm-red-bg);
+	color: var(--evm-red-ink);
+}
+.evm-app .evm-tone-amber {
+	background: var(--evm-amber-bg);
+	color: var(--evm-amber-ink);
+}
+.evm-app .evm-tone-orange {
+	background: var(--evm-orange-bg);
+	color: var(--evm-orange-ink);
+}
+.evm-app .evm-empty-title {
+	margin-top: 16px;
+	font-size: 16px;
+	font-weight: 600;
+	color: var(--evm-ink-9);
+}
+.evm-app .evm-empty-text {
+	max-width: 24rem;
+	margin-top: 4px;
+	font-size: 14px;
+	color: var(--evm-ink-5);
+}
+.evm-app .evm-empty-action {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 12px;
+	margin-top: 20px;
+}
+.evm-app .evm-callout {
+	display: flex;
+	gap: 12px;
+	padding: 12px;
+	border: 1px solid transparent;
+	border-radius: var(--evm-radius-sm);
+	font-size: 14px;
+}
+.evm-app .evm-callout-icon {
+	width: 16px;
+	height: 16px;
+	margin-top: 2px;
+}
+.evm-app .evm-callout-title {
+	margin-bottom: 2px;
+	font-weight: 500;
+}
+.evm-app .evm-callout-blue {
+	background: var(--evm-blue-bg);
+	color: var(--evm-ink-8);
+}
+.evm-app .evm-callout-blue .evm-callout-icon {
+	color: var(--evm-blue-ink);
+}
+.evm-app .evm-callout-gray {
+	background: var(--evm-bg);
+	border-color: var(--evm-border);
+	color: var(--evm-ink-8);
+}
+.evm-app .evm-callout-green {
+	background: var(--evm-green-bg);
+	color: var(--evm-green-ink);
+}
+.evm-app .evm-callout-amber {
+	background: var(--evm-amber-bg);
+	color: var(--evm-amber-ink);
+}
+.evm-app .evm-callout-red {
+	background: var(--evm-red-bg);
+	color: var(--evm-red-ink);
+}
+.evm-app .evm-callout button.evm-link {
+	margin-left: 4px;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: inherit;
+	font-weight: 500;
+	text-decoration: underline;
+	cursor: pointer;
+}
+.evm-app .evm-pill {
+	white-space: nowrap;
+}
+
+/* ----------------------------------------------------------------- skeleton */
+.evm-app .evm-skel {
+	border-radius: 4px;
+	background: var(--evm-surface-2);
+	animation: evm-pulse 1.5s ease-in-out infinite;
+}
+.evm-app .evm-skel-row {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 16px;
+	border-bottom: 1px solid var(--evm-border);
+}
+.evm-app .evm-skel-row:last-child {
+	border-bottom: 0;
+}
+.evm-app .evm-skel-avatar {
+	width: 40px;
+	height: 40px;
+	flex-shrink: 0;
+	border-radius: var(--evm-radius-sm);
+}
+.evm-app .evm-skel-lines {
+	flex: 1;
+	min-width: 0;
+}
+.evm-app .evm-skel-line {
+	height: 12px;
+}
+.evm-app .evm-skel-line + .evm-skel-line {
+	margin-top: 8px;
+}
+.evm-app .evm-skel-line.w-40 {
+	width: 40%;
+}
+.evm-app .evm-skel-line.w-60 {
+	width: 60%;
+}
+.evm-app .evm-skel-head {
+	display: flex;
+	gap: 20px;
+	padding: 16px 20px;
+	border-bottom: 1px solid var(--evm-border);
+}
+.evm-app .evm-skel-bar {
+	height: 16px;
+}
+.evm-app .evm-skel-bar.w-24 {
+	width: 96px;
+}
+.evm-app .evm-skel-bar.w-32 {
+	width: 128px;
+}
+.evm-app .evm-skel-number {
+	display: block;
+	width: 32px;
+	height: 24px;
+}
+@keyframes evm-pulse {
+	50% {
+		opacity: 0.5;
+	}
+}
+.evm-app .evm-spinner {
+	display: inline-block;
+	width: 14px;
+	height: 14px;
+	border: 2px solid var(--evm-border-strong);
+	border-top-color: var(--evm-ink-5);
+	border-radius: 999px;
+	vertical-align: middle;
+	animation: evm-spin 0.8s linear infinite;
+}
+@keyframes evm-spin {
+	to {
+		transform: rotate(360deg);
+	}
+}
+
+/* ----------------------------------------------------------------- form inputs */
+.evm-app .evm-input {
+	width: 100%;
+	min-height: var(--evm-touch);
+	padding: 0 12px;
+	border: 1px solid var(--evm-border-strong);
+	border-radius: var(--evm-radius-sm);
+	background: var(--evm-surface);
+	color: var(--evm-ink-8);
+	/* 16px so iOS Safari doesn't zoom the page on focus */
+	font-size: 16px;
+}
+.evm-app .evm-input:focus {
+	outline: none;
+	box-shadow: var(--focus-default);
+}
+
+/* ----------------------------------------------------------------- Home: stat tiles
+   2 x 2 grid in the SPA's order (Total, Approved / Pending, Rejected); always fits the width. */
+.evm-app .evm-tiles {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 10px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.evm-app .evm-tiles > li {
+	min-width: 0;
+}
+/* Tiles are filter buttons: tapping one lists those vouchers. */
+.evm-app .evm-tile {
+	display: block;
+	width: 100%;
+	min-width: 0;
+	padding: 12px;
+	border: 1px solid var(--evm-border);
+	border-radius: var(--evm-radius);
+	background: var(--evm-surface);
+	box-shadow: var(--evm-shadow);
+	color: inherit;
+	font: inherit;
+	text-align: left;
+	cursor: pointer;
+	transition: border-color 0.15s, box-shadow 0.15s;
+}
+.evm-app .evm-tile:hover {
+	border-color: var(--evm-ink-5);
+}
+.evm-app .evm-tile.active {
+	border-color: var(--btn-primary);
+	box-shadow: 0 0 0 1px var(--btn-primary), var(--evm-shadow);
+}
+.evm-app .evm-tile:focus-visible {
+	outline: none;
+	box-shadow: var(--focus-default);
+}
+.evm-app .evm-tile-head {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+.evm-app .evm-tile-icon {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 28px;
+	height: 28px;
+	flex-shrink: 0;
+	border-radius: var(--evm-radius-sm);
+}
+.evm-app .evm-tile-icon .evm-icon {
+	width: 16px;
+	height: 16px;
+}
+.evm-app .evm-tile-label {
+	font-size: 12px;
+	color: var(--evm-ink-5);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.evm-app .evm-tile-value {
+	margin-top: 6px;
+	font-size: 20px;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+	color: var(--evm-ink-9);
+}
+
+/* ----------------------------------------------------------------- Home: filters */
+.evm-app .evm-filters {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	padding: 12px;
+	border-bottom: 1px solid var(--evm-border);
+}
+.evm-app .evm-search {
+	position: relative;
+}
+.evm-app .evm-search-icon {
+	position: absolute;
+	top: 50%;
+	left: 12px;
+	width: 16px;
+	height: 16px;
+	transform: translateY(-50%);
+	color: var(--evm-ink-4);
+	pointer-events: none;
+}
+.evm-app .evm-search-input {
+	padding-left: 36px;
+	padding-right: 44px;
+}
+.evm-app .evm-search-clear {
+	position: absolute;
+	top: 50%;
+	right: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: var(--evm-touch);
+	height: var(--evm-touch);
+	transform: translateY(-50%);
+	border: 0;
+	background: none;
+	color: var(--evm-ink-5);
+	cursor: pointer;
+}
+.evm-app .evm-search-clear[hidden] {
+	display: none;
+}
+.evm-app .evm-search-clear .evm-icon {
+	width: 16px;
+	height: 16px;
+}
+.evm-app .evm-date-range {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+}
+.evm-app .evm-date {
+	flex: 1;
+	min-width: 0;
+	margin: 0;
+}
+.evm-app .evm-chips {
+	display: flex;
+	gap: 6px;
+	margin: 0 -4px;
+	padding: 2px 4px;
+	overflow-x: auto;
+	scrollbar-width: none;
+}
+.evm-app .evm-chips::-webkit-scrollbar {
+	display: none;
+}
+.evm-app .evm-chip {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	height: 36px;
+	flex-shrink: 0;
+	padding: 0 12px;
+	border: 1px solid var(--evm-border);
+	border-radius: 999px;
+	background: var(--evm-surface);
+	color: var(--evm-ink-5);
+	font-size: 13px;
+	cursor: pointer;
+}
+.evm-app .evm-chip.active {
+	/* selected = Frappe's primary look (dark in light mode, light in dark mode) */
+	border-color: var(--btn-primary);
+	background: var(--btn-primary);
+	color: var(--neutral);
+	font-weight: 500;
+}
+.evm-app .evm-dot {
+	width: 6px;
+	height: 6px;
+	border-radius: 999px;
+}
+.evm-app .evm-dot-gray {
+	background: var(--gray-400);
+}
+.evm-app .evm-dot-orange {
+	background: var(--orange-500);
+}
+.evm-app .evm-dot-green {
+	background: var(--green-500);
+}
+.evm-app .evm-dot-red {
+	background: var(--red-500);
+}
+.evm-app .evm-dot-blue {
+	background: var(--blue-500);
+}
+
+/* ----------------------------------------------------------------- Home: list */
+.evm-app .evm-list-count {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: 12px 16px 0;
+	font-size: 12px;
+	color: var(--evm-ink-5);
+}
+.evm-app .evm-list-count-text {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+.evm-app .evm-stale {
+	color: var(--evm-amber-ink);
+}
+.evm-app .evm-text-btn {
+	min-height: 36px;
+	margin: -8px 0;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var(--evm-ink-9);
+	font-size: 14px;
+	font-weight: 500;
+	text-decoration: underline;
+	text-underline-offset: 2px;
+	cursor: pointer;
+}
+.evm-app .evm-list-error {
+	margin: 16px;
+}
+.evm-app .evm-list-body {
+	transition: opacity 0.15s;
+}
+.evm-app .evm-list-body.is-dim {
+	opacity: 0.6;
+	pointer-events: none;
+}
+.evm-app .evm-voucher-cards {
+	margin: 0;
+	padding: 12px;
+	list-style: none;
+}
+.evm-app .evm-voucher-cards li + li {
+	margin-top: 10px;
+}
+.evm-app .evm-voucher-card {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 14px;
+	border: 1px solid var(--evm-border);
+	border-radius: var(--evm-radius);
+	background: var(--evm-surface);
+}
+.evm-app .evm-voucher-card:hover {
+	background: var(--evm-bg);
+}
+.evm-app .evm-voucher-name {
+	font-size: 14px;
+	font-weight: 600;
+	color: var(--evm-ink-9);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.evm-app .evm-voucher-sub {
+	margin-top: 2px;
+	font-size: 12px;
+	color: var(--evm-ink-5);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.evm-app .evm-voucher-pill {
+	margin-top: 8px;
+}
+.evm-app .evm-voucher-right {
+	flex-shrink: 0;
+	text-align: right;
+}
+.evm-app .evm-voucher-amount {
+	font-size: 14px;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+	color: var(--evm-ink-9);
+}
+.evm-app .evm-voucher-date {
+	margin-top: 2px;
+	font-size: 12px;
+	color: var(--evm-ink-5);
+}
+.evm-app .evm-pager {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 12px 16px;
+	border-top: 1px solid var(--evm-border);
+	font-size: 14px;
+	color: var(--evm-ink-5);
+}
+.evm-app .evm-pager-nav {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+}
+.evm-app .evm-pager-btn {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: var(--evm-touch);
+	height: var(--evm-touch);
+	border: 1px solid var(--evm-border);
+	border-radius: var(--evm-radius-sm);
+	background: var(--evm-surface);
+	color: var(--evm-ink-5);
+	cursor: pointer;
+}
+.evm-app .evm-pager-btn:disabled {
+	opacity: 0.4;
+	cursor: not-allowed;
+}
+.evm-app .evm-pager-btn .evm-icon {
+	width: 16px;
+	height: 16px;
+}
+.evm-app .evm-pager-pos {
+	min-width: 3.5rem;
+	text-align: center;
+	font-variant-numeric: tabular-nums;
+	color: var(--evm-ink-8);
+}
+
+/* ----------------------------------------------------------------- shared text bits */
+.evm-app .evm-strong {
+	font-weight: 600;
+}
+.evm-app .evm-sep {
+	margin: 0 4px;
+	opacity: 0.6;
+}
+.evm-app .evm-label {
+	font-size: 12px;
+	color: var(--evm-ink-5);
+}
+.evm-app .evm-dl {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 12px 16px;
+	margin: 0;
+	font-size: 14px;
+}
+.evm-app .evm-dl dt {
+	font-size: 12px;
+	font-weight: 400;
+	color: var(--evm-ink-5);
+}
+.evm-app .evm-dl dd {
+	margin: 2px 0 0;
+	font-weight: 500;
+	color: var(--evm-ink-9);
+	overflow-wrap: anywhere;
+}
+
+/* ----------------------------------------------------------------- Detail */
+.evm-app .evm-detail {
+	display: flex;
+	min-height: 100%;
+	flex-direction: column;
+}
+.evm-app .evm-detail-content {
+	flex: 1;
+}
+.evm-app .evm-skel-split {
+	display: flex;
+	justify-content: space-between;
+}
+.evm-app .evm-skel-grid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 16px;
+}
+.evm-app .evm-skel-sm {
+	height: 12px;
+	margin-bottom: 8px;
+}
+.evm-app .evm-skel-md {
+	height: 16px;
+}
+.evm-app .evm-skel-lg {
+	height: 24px;
+}
+.evm-app .evm-skel.w-16 {
+	width: 64px;
+}
+.evm-app .evm-skel.w-20 {
+	width: 80px;
+}
+.evm-app .evm-skel.w-28 {
+	width: 112px;
+}
+.evm-app .evm-skel.w-40 {
+	width: 160px;
+}
+.evm-app .evm-summary {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 16px 24px;
+}
+.evm-app .evm-summary-who {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	min-width: 0;
+}
+.evm-app .evm-avatar-icon {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 40px;
+	height: 40px;
+	flex-shrink: 0;
+	border-radius: 999px;
+}
+.evm-app .evm-avatar-icon .evm-icon {
+	width: 20px;
+	height: 20px;
+}
+.evm-app .evm-summary-name {
+	font-size: 16px;
+	font-weight: 600;
+	color: var(--evm-ink-9);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.evm-app .evm-summary-total {
+	width: 100%;
+}
+.evm-app .evm-summary-amount {
+	font-size: 24px;
+	font-weight: 700;
+	letter-spacing: -0.01em;
+	font-variant-numeric: tabular-nums;
+	color: var(--evm-ink-9);
+}
+.evm-app .evm-dl-summary {
+	margin-top: 16px;
+	padding-top: 16px;
+	border-top: 1px solid var(--evm-border);
+}
+.evm-app .evm-dl-summary dd {
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.evm-app .evm-dl-details {
+	gap: 16px;
+	padding: 16px;
+	border-radius: var(--evm-radius-sm);
+	background: var(--evm-bg);
+}
+.evm-app .evm-tabs {
+	display: flex;
+	gap: 4px;
+	padding: 0 8px;
+	border-bottom: 1px solid var(--evm-border);
+	overflow-x: auto;
+	scrollbar-width: none;
+}
+.evm-app .evm-tabs::-webkit-scrollbar {
+	display: none;
+}
+.evm-app .evm-tab {
+	position: relative;
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	height: var(--evm-touch);
+	flex-shrink: 0;
+	padding: 0 12px;
+	border: 0;
+	background: none;
+	color: var(--evm-ink-5);
+	font-size: 14px;
+	font-weight: 500;
+	cursor: pointer;
+}
+.evm-app .evm-tab:focus-visible {
+	outline: none;
+	box-shadow: var(--focus-default);
+}
+.evm-app .evm-tab.active {
+	color: var(--evm-ink-9);
+}
+.evm-app .evm-tab.active::after {
+	content: "";
+	position: absolute;
+	right: 8px;
+	bottom: -1px;
+	left: 8px;
+	height: 2px;
+	border-radius: 999px;
+	background: var(--btn-primary);
+}
+.evm-app .evm-tab-count {
+	padding: 0 6px;
+	border-radius: 999px;
+	background: var(--evm-surface-2);
+	color: var(--evm-ink-5);
+	font-size: 11px;
+	line-height: 18px;
+	font-variant-numeric: tabular-nums;
+}
+.evm-app .evm-tab.active .evm-tab-count {
+	background: var(--btn-default-hover-bg);
+	color: var(--evm-ink-9);
+}
+.evm-app .evm-panel[hidden] {
+	display: none;
+}
+.evm-app .evm-panel-pad {
+	padding: 16px;
+}
+.evm-app .evm-item-list,
+.evm-app .evm-file-list {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.evm-app .evm-item-row {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 16px;
+	padding: 12px 16px;
+	border-bottom: 1px solid var(--evm-border);
+}
+.evm-app .evm-item-name {
+	font-size: 14px;
+	font-weight: 500;
+	color: var(--evm-ink-9);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.evm-app .evm-item-date {
+	margin-top: 2px;
+	font-size: 12px;
+	color: var(--evm-ink-5);
+}
+.evm-app .evm-item-amount {
+	flex-shrink: 0;
+	font-size: 14px;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+	color: var(--evm-ink-9);
+}
+/* Voucher detail > Items: one compact card per expense row. */
+.evm-app .evm-item-cards {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	margin: 0;
+	padding: 12px;
+	list-style: none;
+}
+.evm-app .evm-item-card {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	min-width: 0;
+	padding: 10px 12px;
+	border: 1px solid var(--evm-border);
+	border-radius: var(--evm-radius-sm);
+	background: var(--evm-surface);
+}
+.evm-app .evm-item-top {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 8px;
+}
+.evm-app .evm-item-title {
+	min-width: 0;
+	font-size: 14px;
+	font-weight: 600;
+	line-height: 1.35;
+	color: var(--evm-ink-9);
+	overflow-wrap: anywhere;
+}
+.evm-app .evm-item-meta,
+.evm-app .evm-item-address {
+	min-width: 0;
+	font-size: 12px;
+	color: var(--evm-ink-5);
+	overflow-wrap: anywhere;
+}
+.evm-app .evm-item-line {
+	display: flex;
+	align-items: flex-start;
+	gap: 6px;
+	font-size: 13px;
+	line-height: 1.4;
+	color: var(--evm-ink-8);
+}
+.evm-app .evm-item-line > .icon {
+	flex-shrink: 0;
+	margin: 3px 0 0;
+}
+.evm-app .evm-item-line > span {
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+.evm-app .evm-item-refs {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px 6px;
+	margin-top: 2px;
+}
+/* Frappe's gray indicator pill, allowed to wrap a long reference instead of cutting it. */
+.evm-app .indicator-pill.evm-item-tag {
+	max-width: 100%;
+	height: auto;
+	min-height: 20px;
+	white-space: normal;
+	overflow-wrap: anywhere;
+	text-align: left;
+}
+.evm-app .evm-item-tag-key {
+	margin-right: 4px;
+	font-weight: 400;
+	opacity: 0.75;
+}
+.evm-app .evm-item-desc {
+	margin: 0;
+	font-size: 13px;
+	line-height: 1.4;
+	color: var(--evm-ink-8);
+	overflow-wrap: anywhere;
+}
+.evm-app .evm-item-desc.is-clamped {
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: var(--evm-desc-lines);
+	overflow: hidden;
+}
+.evm-app .btn.evm-desc-toggle {
+	height: auto;
+	padding: 0;
+	font-size: 12px;
+	color: var(--evm-ink-5);
+	text-decoration: underline;
+	text-underline-offset: 2px;
+}
+.evm-app .evm-item-foot {
+	display: flex;
+	justify-content: flex-end;
+}
+.evm-app .btn.evm-item-receipt {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	min-width: 0;
+	max-width: 75%;
+}
+.evm-app .btn.evm-item-receipt > .icon {
+	flex-shrink: 0;
+	margin: 0;
+}
+.evm-app .btn.evm-item-receipt > span {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.evm-app .evm-items-total {
+	padding: 10px 16px;
+	background: var(--evm-bg);
+	font-size: 13px;
+	font-weight: 600;
+	color: var(--evm-ink-9);
+	text-align: right;
+}
+/* "Open full form" (a new tab), and the voucher number in the top bar that links there too. */
+.evm-app .evm-form-link {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	min-height: 32px;
+	font-size: 13px;
+	color: var(--evm-ink-8);
+	text-decoration: underline;
+	text-underline-offset: 2px;
+	white-space: nowrap;
+}
+/* Desk centres a sprite icon with margin: auto; inside these flex links it must sit by the text. */
+.evm-app .evm-form-link > .icon,
+.evm-app .btn.evm-btn > .icon {
+	flex-shrink: 0;
+	margin: 0;
+}
+.evm-app .evm-topbar-title .evm-form-link {
+	display: block;
+	min-height: 0;
+	font-size: inherit;
+	color: inherit;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.evm-app .evm-total-row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: 12px 16px;
+	background: var(--evm-bg);
+	font-size: 14px;
+	font-weight: 600;
+	color: var(--evm-ink-9);
+}
+.evm-app .evm-total-amount {
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+}
+.evm-app .evm-file {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	min-height: 48px;
+	padding: 10px 16px;
+	border-bottom: 1px solid var(--evm-border);
+}
+.evm-app .evm-file:hover {
+	background: var(--evm-bg);
+}
+.evm-app .evm-file-icon {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 32px;
+	height: 32px;
+	flex-shrink: 0;
+	border-radius: var(--evm-radius-sm);
+	background: var(--evm-surface-2);
+	color: var(--evm-ink-5);
+}
+.evm-app .evm-file-icon .evm-icon,
+.evm-app .evm-file-open {
+	width: 16px;
+	height: 16px;
+}
+.evm-app .evm-file-name {
+	flex: 1;
+	min-width: 0;
+	font-size: 14px;
+	font-weight: 500;
+	color: var(--evm-ink-8);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.evm-app .evm-file-open {
+	color: var(--evm-ink-4);
+}
+.evm-app .evm-timeline {
+	position: relative;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.evm-app .evm-tl-entry {
+	position: relative;
+	display: flex;
+	gap: 12px;
+	padding-bottom: 20px;
+}
+.evm-app .evm-tl-entry:last-child {
+	padding-bottom: 0;
+}
+.evm-app .evm-tl-line {
+	position: absolute;
+	top: 36px;
+	bottom: 0;
+	left: 16px;
+	width: 1px;
+	transform: translateX(-50%);
+	background: var(--evm-border-strong);
+}
+.evm-app .evm-tl-dot {
+	position: relative;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 32px;
+	height: 32px;
+	flex-shrink: 0;
+	border-radius: 999px;
+}
+.evm-app .evm-tl-dot .evm-icon {
+	width: 16px;
+	height: 16px;
+}
+.evm-app .evm-tl-body {
+	flex: 1;
+	min-width: 0;
+	padding-top: 2px;
+}
+.evm-app .evm-tl-text {
+	font-size: 14px;
+	color: var(--evm-ink-9);
+}
+.evm-app .evm-tl-time {
+	font-size: 12px;
+	color: var(--evm-ink-5);
+}
+.evm-app .evm-tl-remark {
+	margin-top: 6px;
+	padding: 8px 12px;
+	border-radius: var(--evm-radius-sm);
+	background: var(--evm-bg);
+	color: var(--evm-ink-8);
+	font-size: 14px;
+	white-space: pre-line;
+	overflow-wrap: anywhere;
+}
+.evm-app .evm-tl-skel {
+	display: flex;
+	gap: 12px;
+	margin-bottom: 20px;
+}
+.evm-app .evm-tl-skel-dot {
+	width: 32px;
+	height: 32px;
+	flex-shrink: 0;
+	border-radius: 999px;
+}
+.evm-app .evm-result {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	padding: 32px 8px;
+	text-align: center;
+}
+.evm-app .evm-result-icon {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 64px;
+	height: 64px;
+	border-radius: 999px;
+}
+.evm-app .evm-result-icon .evm-icon {
+	width: 32px;
+	height: 32px;
+}
+.evm-app .evm-result-title {
+	margin-top: 20px;
+	font-size: 20px;
+	font-weight: 700;
+	color: var(--evm-ink-9);
+}
+.evm-app .evm-result-sub {
+	margin-top: 4px;
+	font-size: 14px;
+	color: var(--evm-ink-5);
+}
+.evm-app .evm-result-pill {
+	margin-top: 12px;
+}
+.evm-app .evm-result-actions {
+	display: flex;
+	width: 100%;
+	flex-direction: column;
+	gap: 12px;
+	margin-top: 32px;
+}
+.evm-app .evm-decision-bar {
+	position: sticky;
+	bottom: 0;
+	z-index: 10;
+	padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+	border-top: 1px solid var(--evm-border);
+	background: var(--evm-surface);
+}
+.evm-app .evm-decision-error {
+	margin-bottom: 12px;
+}
+.evm-app .evm-decision-buttons {
+	display: flex;
+	gap: 12px;
+}
+.evm-app .evm-decision-buttons .btn {
+	flex: 1;
+}
+
+/* ----------------------------------------------------------------- New Voucher wizard */
+.evm-app .evm-wizard {
+	display: flex;
+	min-height: 100%;
+	flex-direction: column;
+}
+.evm-app .evm-wizard-content {
+	flex: 1;
+}
+/* Step cards hold Link dropdowns, which must not be clipped. */
+.evm-app .evm-card.evm-card-open {
+	overflow: visible;
+}
+.evm-app .evm-mt {
+	margin-top: 12px;
+}
+.evm-app .evm-grow {
+	flex: 1;
+}
+.evm-app .evm-section-title {
+	font-size: 18px;
+	font-weight: 600;
+	color: var(--evm-ink-9);
+}
+.evm-app .evm-skel-stepper {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+.evm-app .evm-skel-dot {
+	width: 32px;
+	height: 32px;
+	flex-shrink: 0;
+	border-radius: 999px;
+}
+.evm-app .evm-skel-link {
+	height: 2px;
+	flex: 1;
+}
+.evm-app .evm-skel-block {
+	height: 64px;
+	margin-top: 12px;
+	border-radius: var(--evm-radius-sm);
+}
+.evm-app .evm-skel-input {
+	height: var(--evm-touch);
+	border-radius: var(--evm-radius-sm);
+}
+.evm-app .evm-stepper {
+	margin-bottom: 20px;
+	padding: 12px 8px;
+	border: 1px solid var(--evm-border);
+	border-radius: var(--evm-radius);
+	background: var(--evm-surface);
+	box-shadow: var(--evm-shadow);
+}
+.evm-app .evm-stepper ol {
+	display: grid;
+	grid-template-columns: repeat(6, minmax(0, 1fr));
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.evm-app .evm-step {
+	position: relative;
+	display: flex;
+	justify-content: center;
+}
+.evm-app .evm-step:not(:last-child)::after {
+	content: "";
+	position: absolute;
+	top: 16px;
+	left: calc(50% + 20px);
+	right: calc(-50% + 20px);
+	height: 2px;
+	border-radius: 999px;
+	background: var(--evm-border);
+}
+.evm-app .evm-step.done:not(:last-child)::after {
+	background: var(--btn-primary);
+}
+.evm-app .evm-step-btn {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 6px;
+	min-width: 0;
+	padding: 0;
+	border: 0;
+	background: none;
+	cursor: default;
+}
+.evm-app .evm-step.done .evm-step-btn {
+	cursor: pointer;
+}
+.evm-app .evm-step-dot {
+	position: relative;
+	z-index: 1;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 32px;
+	height: 32px;
+	border: 1px solid var(--evm-border-strong);
+	border-radius: 999px;
+	background: var(--evm-surface);
+	color: var(--evm-ink-5);
+	font-size: 14px;
+	font-weight: 600;
+}
+.evm-app .evm-step-dot .evm-icon {
+	width: 16px;
+	height: 16px;
+}
+.evm-app .evm-step.done .evm-step-dot {
+	border-color: var(--btn-primary);
+	background: var(--btn-default-hover-bg);
+	color: var(--evm-ink-9);
+}
+.evm-app .evm-step.current .evm-step-dot {
+	border-color: var(--btn-primary);
+	background: var(--btn-primary);
+	color: var(--neutral);
+	box-shadow: var(--focus-default);
+}
+.evm-app .evm-step-label {
+	max-width: 100%;
+	font-size: 10px;
+	line-height: 1.2;
+	color: var(--evm-ink-5);
+	text-align: center;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.evm-app .evm-step.current .evm-step-label {
+	font-weight: 600;
+	color: var(--evm-ink-9);
+}
+.evm-app .evm-step-issue {
+	margin-bottom: 16px;
+}
+.evm-app .evm-fields > * + * {
+	margin-top: 16px;
+}
+.evm-app .evm-field-label {
+	display: block;
+	margin-bottom: 6px;
+	font-size: 12px;
+	font-weight: 400;
+	color: var(--evm-ink-5);
+}
+.evm-app .evm-field-error {
+	margin-top: 6px;
+	font-size: 14px;
+	color: var(--evm-red-ink);
+}
+.evm-app .evm-textarea {
+	min-height: 88px;
+	padding: 10px 12px;
+	resize: vertical;
+}
+.evm-app .evm-two {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 16px;
+}
+/* Desk Link controls (frappe.ui.form.make_control) inside the wizard. */
+.evm-app .evm-link-field .frappe-control {
+	margin-bottom: 0;
+}
+.evm-app .evm-link-field .control-label {
+	margin-bottom: 6px;
+	font-size: 12px;
+	font-weight: 400;
+	color: var(--evm-ink-5);
+}
+.evm-app .evm-link-field input.form-control {
+	height: var(--evm-touch);
+	font-size: 16px;
+}
+.evm-app .evm-link-field .awesomplete > ul {
+	z-index: 30;
+}
+.evm-app .evm-preflight {
+	display: grid;
+	gap: 12px;
+	margin: 0;
+}
+.evm-app .evm-field + .evm-preflight {
+	margin-top: 12px;
+}
+.evm-app .evm-preflight-item {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 12px;
+	border-radius: var(--evm-radius-sm);
+	background: var(--evm-bg);
+}
+.evm-app .evm-preflight-icon {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 36px;
+	height: 36px;
+	flex-shrink: 0;
+	border-radius: var(--evm-radius-sm);
+	background: var(--evm-surface);
+	color: var(--evm-ink-5);
+	box-shadow: var(--evm-shadow);
+}
+.evm-app .evm-preflight dt {
+	font-size: 12px;
+	font-weight: 400;
+	color: var(--evm-ink-5);
+}
+.evm-app .evm-preflight dd {
+	margin: 0;
+	font-size: 14px;
+	font-weight: 500;
+	color: var(--evm-ink-9);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.evm-app .evm-types {
+	display: grid;
+	gap: 12px;
+}
+.evm-app .evm-type {
+	position: relative;
+	display: flex;
+	align-items: flex-start;
+	gap: 12px;
+	width: 100%;
+	min-height: 64px;
+	padding: 14px;
+	border: 1px solid var(--evm-border-strong);
+	border-radius: var(--evm-radius);
+	background: var(--evm-surface);
+	text-align: left;
+	cursor: pointer;
+}
+.evm-app .evm-type:focus-visible {
+	outline: none;
+	box-shadow: var(--focus-default);
+}
+.evm-app .evm-type.selected {
+	border-color: var(--btn-primary);
+	box-shadow: 0 0 0 1px var(--btn-primary);
+}
+.evm-app .evm-type-icon {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 40px;
+	height: 40px;
+	flex-shrink: 0;
+	border-radius: var(--evm-radius-sm);
+	background: var(--evm-surface-2);
+	color: var(--evm-ink-8);
+}
+.evm-app .evm-type.selected .evm-type-icon {
+	background: var(--btn-primary);
+	color: var(--neutral);
+}
+.evm-app .evm-type-text {
+	display: flex;
+	flex: 1;
+	min-width: 0;
+	flex-direction: column;
+	padding-right: 24px;
+}
+.evm-app .evm-type-name {
+	font-size: 14px;
+	font-weight: 600;
+	color: var(--evm-ink-9);
+}
+.evm-app .evm-type-hint {
+	margin-top: 2px;
+	font-size: 12px;
+	color: var(--evm-ink-5);
+}
+.evm-app .evm-type-check {
+	position: absolute;
+	top: 14px;
+	right: 14px;
+	color: var(--evm-ink-9);
+}
+.evm-app .evm-address-preview {
+	display: flex;
+	gap: 10px;
+	padding: 12px;
+	border-radius: var(--evm-radius-sm);
+	background: var(--evm-bg);
+	font-size: 14px;
+	color: var(--evm-ink-8);
+}
+.evm-app .evm-address-preview .evm-icon {
+	width: 16px;
+	height: 16px;
+	margin-top: 2px;
+	color: var(--evm-ink-5);
+}
+.evm-app .evm-check {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	min-height: var(--evm-touch);
+	margin: 0;
+	padding: 0 12px;
+	border: 1px solid var(--evm-border);
+	border-radius: var(--evm-radius-sm);
+	font-size: 14px;
+	font-weight: 400;
+	color: var(--evm-ink-8);
+	cursor: pointer;
+}
+.evm-app .evm-check input {
+	margin: 0;
+}
+.evm-app .evm-nested {
+	padding-left: 16px;
+	border-left: 2px solid var(--btn-primary);
+}
+.evm-app .evm-nested > * + * {
+	margin-top: 16px;
+}
+.evm-app .evm-allocation {
+	padding: 12px;
+	border-radius: var(--evm-radius-sm);
+	background: var(--evm-bg);
+}
+.evm-app .evm-allocation dd {
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.evm-app .evm-optional {
+	border: 1px solid var(--evm-border);
+	border-radius: var(--evm-radius-sm);
+}
+.evm-app .evm-optional > summary,
+.evm-app .evm-row-summary {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	list-style: none;
+	cursor: pointer;
+}
+.evm-app .evm-optional > summary::-webkit-details-marker,
+.evm-app .evm-row-summary::-webkit-details-marker {
+	display: none;
+}
+.evm-app .evm-optional > summary {
+	min-height: var(--evm-touch);
+	padding: 0 12px;
+	font-size: 14px;
+	font-weight: 500;
+	color: var(--evm-ink-8);
+}
+.evm-app .evm-optional-title {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+.evm-app .evm-optional-title .evm-icon,
+.evm-app .evm-chevron {
+	width: 16px;
+	height: 16px;
+	color: var(--evm-ink-5);
+}
+.evm-app .evm-chevron {
+	transition: transform 0.15s;
+}
+.evm-app details[open] > summary .evm-chevron {
+	transform: rotate(180deg);
+}
+.evm-app .evm-optional-body {
+	padding: 12px;
+	border-top: 1px solid var(--evm-border);
+}
+.evm-app .evm-row-card {
+	position: relative;
+	border: 1px solid var(--evm-border);
+	border-radius: var(--evm-radius);
+	background: var(--evm-surface);
+	box-shadow: var(--evm-shadow);
+}
+.evm-app .evm-row-summary {
+	min-height: 64px;
+	padding: 12px 60px 12px 16px;
+}
+.evm-app .evm-row-title {
+	font-size: 14px;
+	font-weight: 600;
+	color: var(--evm-ink-9);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.evm-app .evm-row-sub {
+	margin-top: 2px;
+	font-size: 12px;
+	color: var(--evm-ink-5);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.evm-app .evm-row-side {
+	display: flex;
+	flex-shrink: 0;
+	flex-direction: column;
+	align-items: flex-end;
+	gap: 4px;
+}
+.evm-app .evm-row-amount {
+	font-size: 14px;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+	color: var(--evm-ink-9);
+}
+.evm-app .evm-row-body {
+	padding: 16px;
+	border-top: 1px solid var(--evm-border);
+}
+.evm-app .btn.evm-btn.evm-remove-row {
+	position: absolute;
+	top: 10px;
+	right: 8px;
+	padding: 0;
+	background: transparent;
+}
+.evm-app .evm-attach {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 12px;
+}
+.evm-app .evm-attached {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	font-size: 14px;
+	color: var(--evm-green-ink);
+}
+.evm-app .evm-attached .evm-icon {
+	width: 16px;
+	height: 16px;
+	flex-shrink: 0;
+}
+.evm-app a.evm-attached:hover .evm-attached-name {
+	text-decoration: underline;
+}
+.evm-app .evm-attached {
+	min-width: 0;
+}
+.evm-app .evm-attached-name {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.evm-app .evm-add-row-dashed {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	width: 100%;
+	min-height: 48px;
+	border: 1px dashed var(--evm-border-strong);
+	border-radius: var(--evm-radius);
+	background: transparent;
+	color: var(--evm-ink-8);
+	font-size: 14px;
+	font-weight: 500;
+	cursor: pointer;
+}
+.evm-app .evm-add-row-dashed:hover {
+	background: var(--evm-surface-2);
+}
+.evm-app .evm-add-row-dashed:focus-visible {
+	outline: none;
+	box-shadow: var(--focus-default);
+}
+.evm-app .evm-totals {
+	margin: 0;
+	font-size: 14px;
+}
+.evm-app .evm-total-line {
+	display: flex;
+	justify-content: space-between;
+	gap: 16px;
+	padding: 10px 16px;
+	border-bottom: 1px solid var(--evm-border);
+}
+.evm-app .evm-total-line dt {
+	min-width: 0;
+	font-weight: 400;
+	color: var(--evm-ink-5);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.evm-app .evm-total-line dd {
+	margin: 0;
+	flex-shrink: 0;
+	font-variant-numeric: tabular-nums;
+	color: var(--evm-ink-8);
+}
+.evm-app .evm-grand-total {
+	align-items: center;
+	padding: 12px 16px;
+	border-bottom: 0;
+	background: var(--evm-bg);
+}
+.evm-app .evm-grand-total dt {
+	font-weight: 600;
+	color: var(--evm-ink-9);
+}
+.evm-app .evm-grand-amount {
+	font-size: 18px;
+	font-weight: 700;
+}
+.evm-app .evm-kv {
+	margin: 0;
+	font-size: 14px;
+}
+.evm-app .evm-kv > div {
+	display: flex;
+	justify-content: space-between;
+	gap: 16px;
+	padding: 10px 0;
+	border-bottom: 1px solid var(--evm-border);
+}
+.evm-app .evm-kv > div:first-child {
+	padding-top: 0;
+}
+.evm-app .evm-kv > div:last-child {
+	padding-bottom: 0;
+	border-bottom: 0;
+}
+.evm-app .evm-kv dt {
+	font-weight: 400;
+	color: var(--evm-ink-5);
+}
+.evm-app .evm-kv dd {
+	margin: 0;
+	min-width: 0;
+	font-weight: 500;
+	color: var(--evm-ink-9);
+	text-align: right;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.evm-app .evm-total-row-flat {
+	padding: 0;
+	background: none;
+}
+.evm-app .evm-bullets {
+	margin: 4px 0;
+	padding-left: 20px;
+}
+.evm-app .evm-success-warning {
+	width: 100%;
+	margin-top: 20px;
+	text-align: left;
+}
+.evm-app .evm-wizard-footer {
+	position: sticky;
+	bottom: 0;
+	z-index: 10;
+	padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+	border-top: 1px solid var(--evm-border);
+	background: var(--evm-surface);
+}
+.evm-app .evm-save-error {
+	margin-bottom: 12px;
+}
+.evm-app .evm-footer-buttons {
+	display: flex;
+	gap: 12px;
+}
+.evm-app .evm-footer-buttons .btn {
+	flex: 1;
+}
+
+/* ----------------------------------------------------------------- notification bell */
+.evm-app .evm-bell-slot {
+	position: static;
+}
+.evm-app .evm-bell-btn {
+	position: relative;
+	margin-left: 0;
+}
+.evm-app .evm-badge {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 18px;
+	height: 18px;
+	padding: 0 5px;
+	border-radius: 999px;
+	background: var(--btn-primary);
+	color: var(--neutral);
+	font-size: 11px;
+	font-weight: 600;
+	line-height: 1;
+}
+.evm-app .evm-bell-btn .evm-badge {
+	position: absolute;
+	top: 6px;
+	right: 4px;
+}
+/* Drops below the top bar, inside the phone column. */
+.evm-app .evm-bell-panel {
+	position: absolute;
+	top: calc(100% + 4px);
+	right: 8px;
+	left: 8px;
+	z-index: 40;
+	overflow: hidden;
+	border: 1px solid var(--evm-border);
+	border-radius: var(--evm-radius);
+	background: var(--evm-surface);
+	box-shadow: var(--shadow-lg, 0 8px 24px rgb(0 0 0 / 0.12));
+}
+.evm-app .evm-bell-panel[hidden] {
+	display: none;
+}
+.evm-app .evm-bell-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 12px 16px;
+	border-bottom: 1px solid var(--evm-border);
+}
+.evm-app .evm-bell-head h2 {
+	font-size: 16px;
+	font-weight: 600;
+	color: var(--evm-ink-9);
+}
+.evm-app .evm-bell-head .evm-text-btn {
+	margin: 0;
+	font-size: 13px;
+}
+.evm-app .evm-bell-body {
+	max-height: min(28rem, 70vh);
+	overflow-y: auto;
+}
+.evm-app .evm-bell-error {
+	padding: 32px 16px;
+	font-size: 14px;
+	color: var(--evm-red-ink);
+	text-align: center;
+}
+.evm-app .evm-bell-list {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.evm-app .evm-bell-item {
+	display: flex;
+	align-items: flex-start;
+	gap: 12px;
+	width: 100%;
+	padding: 12px 16px;
+	border: 0;
+	border-bottom: 1px solid var(--evm-border);
+	background: none;
+	text-align: left;
+	cursor: pointer;
+}
+.evm-app .evm-bell-item:hover {
+	background: var(--evm-bg);
+}
+.evm-app .evm-bell-item:focus-visible {
+	outline: none;
+	box-shadow: inset var(--focus-default);
+}
+.evm-app .evm-bell-text {
+	display: flex;
+	flex: 1;
+	min-width: 0;
+	flex-direction: column;
+}
+.evm-app .evm-bell-subject {
+	font-size: 14px;
+	color: var(--evm-ink-8);
+}
+.evm-app .evm-bell-item.unread .evm-bell-subject {
+	font-weight: 500;
+	color: var(--evm-ink-9);
+}
+.evm-app .evm-bell-time {
+	margin-top: 4px;
+	font-size: 12px;
+	color: var(--evm-ink-5);
+}
+.evm-app .evm-unread-dot {
+	width: 8px;
+	height: 8px;
+	margin-top: 8px;
+	flex-shrink: 0;
+	border-radius: 999px;
+	background: var(--btn-primary);
+}
+
+/* ----------------------------------------------------------------- Profile */
+.evm-app .evm-identity {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+}
+.evm-app .evm-identity .avatar.avatar-large {
+	width: 56px;
+	height: 56px;
+	flex-shrink: 0;
+}
+.evm-app .evm-skel-avatar-lg {
+	width: 56px;
+	height: 56px;
+	flex-shrink: 0;
+	border-radius: 999px;
+}
+.evm-app .evm-mt-8 {
+	margin-top: 8px;
+}
+.evm-app .evm-identity-name {
+	font-size: 18px;
+	font-weight: 600;
+	color: var(--evm-ink-9);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.evm-app .evm-identity-email {
+	font-size: 14px;
+	color: var(--evm-ink-5);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.evm-app .evm-pills {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin-top: 8px;
+}
+.evm-app .evm-menu {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.evm-app .evm-menu li + li {
+	border-top: 1px solid var(--evm-border);
+}
+.evm-app .evm-menu-item {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	width: 100%;
+	min-height: 56px;
+	padding: 10px 16px;
+	border: 0;
+	background: none;
+	text-align: left;
+	cursor: pointer;
+}
+.evm-app .evm-menu-item:hover {
+	background: var(--evm-bg);
+}
+.evm-app .evm-menu-item:focus-visible {
+	outline: none;
+	box-shadow: inset var(--focus-default);
+}
+.evm-app .evm-menu-icon {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 36px;
+	height: 36px;
+	flex-shrink: 0;
+	border-radius: var(--evm-radius-sm);
+	background: var(--evm-surface-2);
+	color: var(--evm-ink-5);
+}
+.evm-app .evm-menu-text {
+	display: flex;
+	flex: 1;
+	min-width: 0;
+	flex-direction: column;
+}
+.evm-app .evm-menu-label {
+	font-size: 14px;
+	font-weight: 500;
+	color: var(--evm-ink-9);
+}
+.evm-app .evm-menu-hint {
+	font-size: 12px;
+	color: var(--evm-ink-5);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.evm-app .evm-menu-chevron {
+	width: 16px;
+	height: 16px;
+	color: var(--evm-ink-4);
+}
+.evm-app .evm-setting {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+}
+.evm-app .evm-setting-title {
+	font-size: 14px;
+	font-weight: 500;
+	color: var(--evm-ink-9);
+}
+.evm-app .evm-setting-hint {
+	font-size: 12px;
+	color: var(--evm-ink-5);
+}
+.evm-app .btn.evm-btn.evm-btn-block {
+	width: 100%;
+}
+.evm-app .evm-readonly {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-height: var(--evm-touch);
+	padding: 0 12px;
+	border-radius: var(--evm-radius-sm);
+	background: var(--evm-surface-2);
+	color: var(--evm-ink-5);
+	font-size: 14px;
+}
+.evm-app .evm-readonly .evm-icon {
+	width: 14px;
+	height: 14px;
+}
+.evm-app .evm-readonly span {
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.evm-app .evm-caps {
+	font-size: 11px;
+	font-weight: 500;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	color: var(--evm-ink-5);
+}
+.evm-app .evm-work dt.evm-caps {
+	font-size: 11px;
+}
+.evm-app .evm-limits {
+	margin-top: 16px;
+	padding-top: 16px;
+	border-top: 1px solid var(--evm-border);
+}
+.evm-app .evm-limits ul {
+	margin: 8px 0 0;
+	padding: 0;
+	list-style: none;
+	font-size: 14px;
+}
+.evm-app .evm-limits li {
+	display: flex;
+	justify-content: space-between;
+	gap: 16px;
+}
+.evm-app .evm-limits li + li {
+	margin-top: 6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.evm-app .evm-skel,
+	.evm-app .evm-spinner {
+		animation: none;
+	}
+	.evm-app .evm-chevron {
+		transition: none;
+	}
+}
+
+/* ----------------------------------------------------------------- No cut-off data
+   On a phone, long values (employee / company / project names, addresses) wrap onto the
+   next line instead of being cut with "…" or pushed past the card edge. Titles and
+   labels keep their single-line truncation. */
+.evm-app .evm-preflight-item > :not(.evm-preflight-icon) {
+	flex: 1;
+	min-width: 0;
+}
+.evm-app .evm-summary-name,
+.evm-app .evm-dl-summary dd,
+.evm-app .evm-item-name,
+.evm-app .evm-preflight dd,
+.evm-app .evm-allocation dd,
+.evm-app .evm-kv dd,
+.evm-app .evm-readonly span,
+.evm-app .evm-voucher-sub {
+	white-space: normal;
+	overflow: visible;
+	text-overflow: clip;
+	overflow-wrap: anywhere;
+}
+.evm-app .evm-readonly {
+	padding-top: 8px;
+	padding-bottom: 8px;
+}
