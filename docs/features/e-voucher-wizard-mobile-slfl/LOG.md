@@ -1,7 +1,8 @@
 ---
 feature: E-Voucher Wizard + Mobile view for SLFL
 story_key: e-voucher-wizard-mobile-slfl
-status: active        # active | done
+status: done        # active | done
+done: 2026-12-08
 started: 2026-12-08
 branch: feature/AI-002-e-voucher-wizard-mobile
 ---
@@ -106,7 +107,14 @@ E-Voucher Wizard and the mobile E-Voucher page — by porting it into SLFL's sel
   throw), so the bare-Frappe CI bench is unaffected.
 - 2026-12-08 TEST: pyproject parses ({'frappe': '>=15.0.0,<16.0.0', 'erpnext': '>=15.0.0,<16.0.0'});
   pre-commit PASS.
+- 2026-12-08 COMMIT: 5e0cb29; PR #4 merged into develop (a94d187). PR #3 develop → preprod merged
+  (cb3ebc6) before #4, so preprod lacks the pyproject fix → PR #5 develop → preprod —
+  https://github.com/pruthvish-del/SLFPL_Erpnext_self_development/pull/5. PR #4 checks green.
+- 2026-12-08 LOGIC: Deploy impact (as told to Akshath): new Pages + roles, new Notification Log rows on
+  E-Voucher workflow changes; no patches, custom fields, schema changes or scheduler jobs. AI-001 is
+  likely already installed on SLFL sites, so deploy = update + migrate; roll back by redeploying, not
+  uninstalling.
 
 ## Open items
 - Configure E-Voucher Approvers, item flags and user roles on SLFL.
-- Merge PR #3 develop → preprod, test on pre-prod, then preprod → main.
+- Merge PR #5 develop → preprod, deploy/test on pre-prod, then preprod → main.

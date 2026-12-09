@@ -54,6 +54,8 @@ const CONFIG = {
 			"slfl_erp_self_development.slfl_erp_self_development.e_voucher_dashboard_api.get_e_voucher_timeline",
 		display_names:
 			"slfl_erp_self_development.slfl_erp_self_development.e_voucher_dashboard_api.get_e_voucher_display_names",
+		link_names:
+			"slfl_erp_self_development.slfl_erp_self_development.e_voucher_dashboard_api.get_link_display_names",
 		// page/e_voucher_wizard/api.py
 		bootstrap:
 			"slfl_erp_self_development.slfl_erp_self_development.page.e_voucher_wizard.api.get_bootstrap",
