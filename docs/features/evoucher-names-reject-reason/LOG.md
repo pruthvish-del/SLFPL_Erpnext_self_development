@@ -31,6 +31,7 @@ comment that the sender can read on Desk and in the mobile view.
 - 2026-12-09 ARTIFACT: Server test script — artifacts/ev_reject_reason.py
 - 2026-12-09 CHANGE: Reject dialog made compact (size small, 3-row reason box) after user feedback on its size.
 - 2026-12-09 TEST: User tested in browser on slfpl.local (reject popup, names) — working fine.
+- 2026-12-09 COMMIT: 592a8ca — branch feature/AI-005-evoucher-names-reject-reason — PR pruthvish-del/SLFPL_Erpnext_self_development#6 into develop. Ported to slc_self_dev as 4343897 (PR arnk-slcpl/slcpl_erpnext_self_development#9).
 
 ## Open items
 - Not ported to slc_self_dev (SLCPL) yet; the same change applies there if wanted.
