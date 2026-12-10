@@ -1,0 +1,15 @@
+[
+ {
+  "desk_access": 1,
+  "disabled": 0,
+  "docstatus": 0,
+  "doctype": "Role",
+  "home_page": null,
+  "is_custom": 0,
+  "modified": "2026-12-10 17:03:52.688156",
+  "name": "13D-Evoucher Self Approve",
+  "restrict_to_domain": null,
+  "role_name": "13D-Evoucher Self Approve",
+  "two_factor_auth": 0
+ }
+]
