@@ -2383,3 +2383,10 @@ body.evm-desk-hidden .layout-side-section {
 	padding-top: 8px;
 	padding-bottom: 8px;
 }
+
+/* Rejection reason callout on a rejected voucher (detail screen). */
+.evm-app .evm-pre-wrap {
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+	margin: 2px 0;
+}

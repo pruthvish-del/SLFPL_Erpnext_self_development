@@ -19,6 +19,12 @@ from frappe.utils import flt
 SEND_ROLE = "13A-Evoucher Create"
 REVIEW_ROLE = "13B-Evoucher Approve"
 
+# A rejecting approver's optional reason is saved as an ordinary Comment on the voucher,
+# starting with this marker; the timeline shows such a comment as the rejection reason.
+# Stored untranslated so the marker is the same for every user's language.
+REJECTION_REASON_PREFIX = "Reason for rejection: "
+REJECTION_REASON_MAX_LENGTH = 1000
+
 # Order type (Purchase Type) -> required Item master values. The same map the
 # E-Voucher Desk form uses for its item_code filter (slcpl_erpnext_app e_voucher.js).
 ITEM_TYPE_MAP = {

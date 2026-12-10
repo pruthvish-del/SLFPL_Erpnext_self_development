@@ -44,7 +44,10 @@ const TIMELINE_LOOKS = {
 	approved: { label: "Approved", icon: "circle-check", tone: "green" },
 	rejected: { label: "Rejected", icon: "circle-x", tone: "red" },
 	comment: { label: "Remark", icon: "message-square", tone: "blue" },
+	rejection_reason: { label: "Reason for rejection", icon: "message-square", tone: "red" },
 };
+
+const REASON_MAX_LENGTH = 1000; // same limit as submit_review_decision
 
 function new_request_id() {
 	return `${Date.now()}-${Math.random().toString(36).slice(2)}`;
@@ -148,6 +151,47 @@ export class VoucherDetailScreen {
 		if (!this.destroyed) this.draw_timeline();
 	}
 
+	// Reject asks for an optional reason first (kept for a retry); Approve goes straight on.
+	ask_reject_reason() {
+		if (this.deciding) return;
+		const dialog = new frappe.ui.Dialog({
+			size: "small",
+			title: __("Reject {0}?", [this.name]),
+			fields: [
+				{
+					fieldname: "reason",
+					fieldtype: "Small Text",
+					label: __("Reason for rejection"),
+					description: __(
+						"Optional. The sender sees it in the voucher's activity and comments."
+					),
+					default: this.reject_reason || "",
+				},
+			],
+			primary_action_label: __("Reject"),
+			primary_action: ({ reason }) => {
+				reason = (reason || "").trim();
+				if (reason.length > REASON_MAX_LENGTH) {
+					frappe.msgprint(
+						__("Reason for rejection can be at most {0} characters.", [
+							REASON_MAX_LENGTH,
+						])
+					);
+					return;
+				}
+				this.reject_reason = reason;
+				dialog.hide();
+				this.decide("Reject");
+			},
+			secondary_action_label: __("Cancel"),
+			secondary_action: () => dialog.hide(),
+		});
+		dialog.get_primary_btn().removeClass("btn-primary").addClass("btn-danger");
+		// About three lines instead of the default tall Small Text box.
+		dialog.fields_dict.reason.$input.attr("rows", 3).css({ height: "auto", minHeight: 0 });
+		dialog.show();
+	}
+
 	async decide(decision) {
 		if (this.deciding) return;
 		this.deciding = true;
@@ -159,6 +203,7 @@ export class VoucherDetailScreen {
 				decision,
 				modified: this.doc.modified,
 				request_id: this.request_id,
+				reason: decision === "Reject" ? this.reject_reason || "" : "",
 			});
 			refresh_voucher_data();
 		} catch (err) {
@@ -241,8 +286,11 @@ export class VoucherDetailScreen {
 			});
 		items.push(
 			d.order_type === config().administrative_type
-				? { label: "Admin Log", value: d.admin_log }
-				: { label: "Project", value: d.project }
+				? {
+						label: "Admin Log",
+						value: this.with_id(this.names.admin_log_name, d.admin_log),
+				  }
+				: { label: "Project", value: this.with_id(this.names.project_name, d.project) }
 		);
 		if (d.transport_approval)
 			items.push({ label: "Transport Approval", value: d.transport_approval });
@@ -397,9 +445,14 @@ export class VoucherDetailScreen {
 			note = callout(esc(e.message), { tone: "blue" });
 		}
 
-		return `<div class="evm-stack">${summary_card}${note}${card(this.tabs_html(), {
-			flush: true,
-		})}</div>`;
+		// Filled from the activity once it loads (draw_timeline).
+		const reason_slot = '<div class="evm-rejection-reason-slot"></div>';
+		return `<div class="evm-stack">${summary_card}${note}${reason_slot}${card(
+			this.tabs_html(),
+			{
+				flush: true,
+			}
+		)}</div>`;
 	}
 
 	tabs_html() {
@@ -580,6 +633,7 @@ export class VoucherDetailScreen {
 			return;
 		}
 		const entries = t.entries || [];
+		this.draw_rejection_reason(entries);
 		$slot.html(
 			`<ol class="evm-timeline" aria-label="${__("Voucher activity")}">${entries
 				.map((entry, i) => {
@@ -603,6 +657,27 @@ export class VoucherDetailScreen {
 					</li>`;
 				})
 				.join("")}</ol>`
+		);
+	}
+
+	// A rejected voucher shows the approver's latest reason above the tabs.
+	draw_rejection_reason(entries) {
+		const $slot = this.$content.find(".evm-rejection-reason-slot");
+		if (!$slot.length) return;
+		const latest = [...entries].reverse().find((e) => e.action === "rejection_reason");
+		if (this.doc.workflow_state !== "Rejected" || !latest) {
+			$slot.empty();
+			return;
+		}
+		$slot.html(
+			callout(
+				`<div class="evm-strong">${esc(__("Reason for rejection"))}</div>
+				<div class="evm-pre-wrap">${esc(latest.remark)}</div>
+				<div class="evm-muted">${esc(latest.user_name || latest.user)} · ${esc(
+					format_datetime(latest.timestamp)
+				)}</div>`,
+				{ tone: "red" }
+			)
 		);
 	}
 
@@ -650,9 +725,11 @@ export class VoucherDetailScreen {
 	bind_events() {
 		this.$root.on("click", ".evm-detail-retry", () => this.load());
 		this.$root.on("click", ".evm-timeline-retry", () => this.load_timeline());
-		this.$root.on("click", ".evm-decide", (e) =>
-			this.decide($(e.currentTarget).attr("data-decision"))
-		);
+		this.$root.on("click", ".evm-decide", (e) => {
+			const decision = $(e.currentTarget).attr("data-decision");
+			if (decision === "Reject") this.ask_reject_reason();
+			else this.decide(decision);
+		});
 		this.$root.on("click", ".evm-tab", (e) =>
 			this.select_tab($(e.currentTarget).attr("data-tab"))
 		);

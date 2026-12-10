@@ -25,10 +25,12 @@ import frappe
 from frappe import _
 from frappe.contacts.doctype.address.address import render_address
 from frappe.model.workflow import apply_workflow
-from frappe.utils import cint, flt, get_datetime, nowdate
+from frappe.utils import cint, escape_html, flt, get_datetime, nowdate
 
 from slfl_erp_self_development.slfl_erp_self_development.e_voucher_rules import (
 	ITEM_TYPE_MAP,
+	REJECTION_REASON_MAX_LENGTH,
+	REJECTION_REASON_PREFIX,
 	check_approval_eligibility,
 	get_approval_block,
 )
@@ -276,8 +278,16 @@ def get_e_voucher_for_review(voucher: str):
 
 @frappe.whitelist(methods=["POST"])
 def submit_review_decision(
-	voucher: str, decision: str, modified: str | None = None, request_id: str | None = None
+	voucher: str,
+	decision: str,
+	modified: str | None = None,
+	request_id: str | None = None,
+	reason: str | None = None,
 ):
+	"""Approve or reject a voucher waiting for this approver.
+
+	`reason` is optional and used only on Reject: when given, it is added as a Comment on
+	the voucher (shown on the Desk form and in the mobile view's Activity tab)."""
 	if not voucher:
 		frappe.throw(_("E-Voucher is required."))
 
@@ -285,6 +295,12 @@ def submit_review_decision(
 		frappe.throw(_("Voucher changed since you opened it, reload"), title=_("Reload Required"))
 
 	decision = (decision or "").strip()
+	reason = (reason or "").strip() if decision == "Reject" else ""
+	if len(reason) > REJECTION_REASON_MAX_LENGTH:
+		frappe.throw(
+			_("Reason for rejection can be at most {0} characters.").format(REJECTION_REASON_MAX_LENGTH),
+			title=_("Reason Too Long"),
+		)
 
 	if decision not in ("Approve", "Reject"):
 		frappe.throw(
@@ -323,6 +339,10 @@ def submit_review_decision(
 
 	# Apply the actual workflow action.
 	apply_workflow(doc, decision)
+
+	if reason:
+		# Escaped: Frappe renders comment content as HTML on the Desk form.
+		doc.add_comment("Comment", REJECTION_REASON_PREFIX + escape_html(reason))
 
 	doc.reload()
 

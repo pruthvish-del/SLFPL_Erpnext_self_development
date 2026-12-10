@@ -1,0 +1,10 @@
+# Copyright (c) 2026, canofy_technologies and contributors
+# For license information, please see license.txt
+
+from frappe.model.document import Document
+
+
+class TaskFlowMilestone(Document):
+	"""One milestone row of a Task Flow Tracker project (validated by the parent)."""
+
+	pass

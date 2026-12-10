@@ -1,7 +1,8 @@
 ---
 feature: E-Voucher Wizard + Mobile view for SLFL
 story_key: e-voucher-wizard-mobile-slfl
-status: active        # active | done
+status: done        # active | done
+done: 2026-12-08
 started: 2026-12-08
 branch: feature/AI-002-e-voucher-wizard-mobile
 ---
@@ -88,10 +89,32 @@ E-Voucher Wizard and the mobile E-Voucher page — by porting it into SLFL's sel
 - 2026-12-08 TEST: local semgrep with the same rules — only the 12 existing Bulk Milestone findings
   remain (on main already, not reported by the PR's diff-aware scan); pre-commit --all-files PASS;
   API e2e with type checks enforced (flags.in_test, string args) 17/17 PASS.
-- 2026-12-08 ISSUE: ci.yml python-version 3.11 (frappe version-15 now needs >= 3.11) is committed
-  locally only: GitHub refuses workflow-file pushes from the sakshath-slcpl token without the
-  `workflow` scope. Until it is pushed, CI / Server keeps failing at frappe install.
+- 2026-12-08 ISSUE (resolved): workflow-file pushes need the gh `workflow` scope on sakshath-slcpl.
+- 2026-12-08 COMMIT: c74d4c5 semgrep fixes; df37227 ci.yml Python 3.11 (pushed after Akshath added
+  the gh `workflow` scope); 84a70bf ci.yml ~/.my.cnf skip-ssl (runner's mariadb-client required SSL,
+  mariadb:10.6 service has none — ERROR 2026).
+- 2026-12-08 TEST: PR #2 checks all green on 84a70bf — CI / Server (bench init, new-site, install-app,
+  build, run-tests) PASS; Linters (pre-commit, semgrep) PASS; Vulnerable Dependency Check PASS.
+- 2026-12-08 COMMIT: PR #2 merged into develop by Akshath (merge cc40dbe). preprod created on GitHub
+  from main (d9932fb); PR #3 develop → preprod —
+  https://github.com/pruthvish-del/SLFPL_Erpnext_self_development/pull/3
+- 2026-12-08 ISSUE: Install on Frappe Cloud failed: "Could not find a compatible Frappe version in
+  pyproject.toml for app 'SLFPL_Erpnext_self_development'. Please ensure
+  '[tool.bench.frappe-dependencies]' is defined." (same as slc_self_dev on 2026-10-28).
+- 2026-12-08 CHANGE: pyproject.toml gets [tool.bench.frappe-dependencies] frappe and erpnext
+  ">=15.0.0,<16.0.0" (same as slc_self_dev and hrms). Branch bugfix/AI-003-frappe-cloud-frappe-dependencies
+  off develop. bench get-app only warns when a listed app is missing (validate_dependency without
+  throw), so the bare-Frappe CI bench is unaffected.
+- 2026-12-08 TEST: pyproject parses ({'frappe': '>=15.0.0,<16.0.0', 'erpnext': '>=15.0.0,<16.0.0'});
+  pre-commit PASS.
+- 2026-12-08 COMMIT: 5e0cb29; PR #4 merged into develop (a94d187). PR #3 develop → preprod merged
+  (cb3ebc6) before #4, so preprod lacks the pyproject fix → PR #5 develop → preprod —
+  https://github.com/pruthvish-del/SLFPL_Erpnext_self_development/pull/5. PR #4 checks green.
+- 2026-12-08 LOGIC: Deploy impact (as told to Akshath): new Pages + roles, new Notification Log rows on
+  E-Voucher workflow changes; no patches, custom fields, schema changes or scheduler jobs. AI-001 is
+  likely already installed on SLFL sites, so deploy = update + migrate; roll back by redeploying, not
+  uninstalling.
 
 ## Open items
 - Configure E-Voucher Approvers, item flags and user roles on SLFL.
-- Merge PR #2 into develop (Akshath), then develop → test/preprod → main.
+- Merge PR #5 develop → preprod, deploy/test on pre-prod, then preprod → main.
