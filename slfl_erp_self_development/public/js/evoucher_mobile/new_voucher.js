@@ -339,7 +339,8 @@ export class NewVoucherScreen {
 	}
 
 	// The server's approver list for the current total (get_eligible_approvers decides branch,
-	// enabled, not-self and threshold). A picked approver that no longer qualifies is cleared.
+	// enabled, threshold, and the user's own record only with the self-approve role). A picked
+	// approver that no longer qualifies is cleared.
 	async fetch_approvers() {
 		this.approvers =
 			(await call(config().api.eligible_approvers, {
