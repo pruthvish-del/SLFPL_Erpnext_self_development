@@ -1259,7 +1259,7 @@ class EVoucherWizard {
 			).appendTo($actions);
 
 			$rejectBtn.on("click", () => {
-				this.submit_review_decision("Reject");
+				this.ask_reject_reason();
 			});
 
 			$approveBtn.on("click", () => {
@@ -1512,6 +1512,47 @@ class EVoucherWizard {
     `);
 	}
 
+	// Optional reason, saved by the server as a Comment on the voucher (kept for a retry).
+	ask_reject_reason() {
+		if (this.review_submitting) {
+			return;
+		}
+		const dialog = new frappe.ui.Dialog({
+			size: "small",
+			title: __("Reject {0}?", [this.review_voucher]),
+			fields: [
+				{
+					fieldname: "reason",
+					fieldtype: "Small Text",
+					label: __("Reason for rejection"),
+					description: __(
+						"Optional. The sender sees it in the voucher's comments and the mobile view's activity."
+					),
+					default: this.reject_reason || "",
+				},
+			],
+			primary_action_label: __("Reject"),
+			primary_action: ({ reason }) => {
+				reason = (reason || "").trim();
+				if (reason.length > 1000) {
+					frappe.msgprint(
+						__("Reason for rejection can be at most {0} characters.", [1000])
+					);
+					return;
+				}
+				this.reject_reason = reason;
+				dialog.hide();
+				this.submit_review_decision("Reject");
+			},
+			secondary_action_label: __("Cancel"),
+			secondary_action: () => dialog.hide(),
+		});
+		dialog.get_primary_btn().removeClass("btn-primary").addClass("btn-danger");
+		// About three lines instead of the default tall Small Text box.
+		dialog.fields_dict.reason.$input.attr("rows", 3).css({ height: "auto", minHeight: 0 });
+		dialog.show();
+	}
+
 	submit_review_decision(decision) {
 		if (this.review_submitting) {
 			return;
@@ -1534,6 +1575,7 @@ class EVoucherWizard {
 				decision: decision,
 				modified: this.review_voucher_data?.modified,
 				request_id: this.request_id,
+				reason: decision === "Reject" ? this.reject_reason || "" : "",
 			},
 			freeze: true,
 			callback: (r) => {

@@ -354,6 +354,37 @@ export class NewVoucherScreen {
 		}
 	}
 
+	// Readable names for the picked employee / supplier / admin log / project, for the review
+	// step (display only; the IDs are what gets saved). A failure just leaves the IDs shown.
+	async load_link_names() {
+		const s = this.state;
+		const values = {
+			employee: s.employee,
+			actual_supplier: s.actual_supplier_involved ? s.actual_supplier : null,
+			admin_log: is_administrative(s.order_type) ? s.admin_log : null,
+			project: is_operational(s.order_type) ? s.project : null,
+		};
+		const key = JSON.stringify(values);
+		if (this.link_names_key === key) return;
+		this.link_names_key = key;
+		let names = {};
+		try {
+			names = (await call(config().api.link_names, { values })) || {};
+		} catch (err) {
+			this.link_names_key = null;
+		}
+		if (this.destroyed || this.link_names_key !== key) return;
+		this.link_names = names;
+		if (this.step === 5) this.draw_step();
+	}
+
+	// "Name (ID)", or just the ID while no name is known.
+	with_name(field, id) {
+		const name = (this.link_names || {})[`${field}_name`];
+		if (!id) return id;
+		return name && name !== id ? `${name} (${id})` : id;
+	}
+
 	async load_approvers() {
 		this.approvers_loading = true;
 		this.approvers_error = null;
@@ -454,7 +485,10 @@ export class NewVoucherScreen {
 		this.draw();
 		this.app.$scroll[0].scrollTo({ top: 0, behavior: "smooth" });
 		// Approver & Review: (re)load eligible approvers, since the total may have changed.
-		if (step === 5) this.load_approvers();
+		if (step === 5) {
+			this.load_approvers();
+			this.load_link_names();
+		}
 	}
 
 	async on_branch_change(value) {
@@ -1312,14 +1346,17 @@ export class NewVoucherScreen {
 			{ label: "Branch", value: b.branch_label },
 			{ label: "Date", value: format_date(b.today) },
 			{ label: "Expense Type", value: s.order_type },
-			{ label: "Employee", value: s.employee },
+			{ label: "Employee", value: this.with_name("employee", s.employee) },
 		];
 		if (s.actual_supplier_involved)
-			summary.push({ label: "Actual Supplier", value: s.actual_supplier });
+			summary.push({
+				label: "Actual Supplier",
+				value: this.with_name("actual_supplier", s.actual_supplier),
+			});
 		summary.push(
 			is_administrative(s.order_type)
-				? { label: "Admin Log", value: s.admin_log }
-				: { label: "Project", value: s.project }
+				? { label: "Admin Log", value: this.with_name("admin_log", s.admin_log) }
+				: { label: "Project", value: this.with_name("project", s.project) }
 		);
 
 		const edit = (step) =>

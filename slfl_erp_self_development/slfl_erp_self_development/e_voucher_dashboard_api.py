@@ -25,6 +25,7 @@ from frappe import _
 from frappe.utils import get_fullname, getdate, strip_html
 
 from slfl_erp_self_development.slfl_erp_self_development.e_voucher_rules import (
+	REJECTION_REASON_PREFIX,
 	REVIEW_ROLE,
 	SEND_ROLE,
 	get_approval_block,
@@ -275,29 +276,68 @@ def get_voucher_stats(kind: str):
 def get_e_voucher_display_names(voucher: str):
 	"""Readable names for the IDs a voucher links to (display only).
 
-	`employee` / `actual_supplier` link to Supplier and `approver` to E-Voucher Approver;
-	the detail screen shows these names instead of bare IDs. Gated by the voucher's own
-	read permission, so a user who may open the voucher sees its names even without
-	access to the Supplier or E-Voucher Approver masters.
+	`employee` / `actual_supplier` link to Supplier, `approver` to E-Voucher Approver,
+	`admin_log` to Administrative Log (its description) and `project` to Project (its
+	project name); the detail screen shows these next to the bare IDs. Gated by the
+	voucher's own read permission, so a user who may open the voucher sees its names even
+	without access to those masters.
 	"""
 	if not voucher or not frappe.db.exists("E-Voucher", voucher):
 		frappe.throw(_("E-Voucher not found."), frappe.DoesNotExistError)
 	frappe.has_permission("E-Voucher", "read", doc=voucher, throw=True)
 
-	employee, actual_supplier, approver = frappe.db.get_value(
-		"E-Voucher", voucher, ["employee", "actual_supplier", "approver"]
+	values = frappe.db.get_value(
+		"E-Voucher",
+		voucher,
+		["employee", "actual_supplier", "approver", "admin_log", "project"],
+		as_dict=True,
+	)
+	return _link_titles(values)
+
+
+# Link field on E-Voucher -> (linked doctype, field holding its readable name).
+LINK_TITLE_FIELDS = {
+	"employee": ("Supplier", "supplier_name"),
+	"actual_supplier": ("Supplier", "supplier_name"),
+	"approver": ("E-Voucher Approver", "approver_name"),
+	"admin_log": ("Administrative Log", "description"),
+	"project": ("Project", "project_name"),
+}
+
+
+def _link_titles(values, check_permission=False):
+	"""{employee_name, actual_supplier_name, approver_name, admin_log_name, project_name}
+	for the IDs in `values`. With `check_permission`, a name is only returned for a record
+	the user could pick in its Link field (select or read permission)."""
+	names = {}
+	for field, (doctype, title_field) in LINK_TITLE_FIELDS.items():
+		name = values.get(field)
+		title = None
+		if name and (not check_permission or _can_pick(doctype, name)):
+			title = frappe.db.get_value(doctype, name, title_field)
+		names[f"{field}_name"] = title
+	return names
+
+
+def _can_pick(doctype, name):
+	"""Whether the user could pick this record in a Link field: select or read permission,
+	as frappe.desk.search.search_link requires."""
+	return frappe.has_permission(doctype, "select", doc=name) or frappe.has_permission(
+		doctype, "read", doc=name
 	)
 
-	def supplier_name(name):
-		return frappe.db.get_value("Supplier", name, "supplier_name") if name else None
 
-	return {
-		"employee_name": supplier_name(employee),
-		"actual_supplier_name": supplier_name(actual_supplier),
-		"approver_name": frappe.db.get_value("E-Voucher Approver", approver, "approver_name")
-		if approver
-		else None,
-	}
+@frappe.whitelist()
+def get_link_display_names(values: str | dict):
+	"""Readable names for the IDs picked in the new-voucher wizard, before it is saved
+	(the review step shows them). `values` holds any of the LINK_TITLE_FIELDS keys.
+	Each record is checked with the user's own select/read permission."""
+	if not frappe.has_permission("E-Voucher", "create"):
+		frappe.throw(_("Not permitted to create an E-Voucher."), frappe.PermissionError)
+	if isinstance(values, str):
+		values = frappe.parse_json(values)
+	values = {k: v for k, v in (values or {}).items() if k in LINK_TITLE_FIELDS and isinstance(v, str)}
+	return _link_titles(values, check_permission=True)
 
 
 # Workflow state (as Frappe records it in the "Workflow" comment) -> timeline action.
@@ -327,6 +367,8 @@ def get_e_voucher_timeline(voucher: str):
 	                .apply_workflow adds on every transition — the wizard's send, the
 	                review screen's approve/reject and Desk all go through it
 	  - "comment"   ordinary Desk comments on the voucher, shown as remarks
+	  - "rejection_reason"  the reason an approver gave when rejecting (a Comment that
+	                starts with REJECTION_REASON_PREFIX)
 	Access is the voucher's normal read permission, as slcpl_erpnext_app grants it.
 	"""
 	if not voucher or not frappe.db.exists("E-Voucher", voucher):
@@ -363,10 +405,15 @@ def get_e_voucher_timeline(voucher: str):
 			)
 		else:
 			remark = _comment_text(c.content)
+			action = "comment"
+			# submit_review_decision saves the approver's rejection reason this way.
+			if remark.startswith(REJECTION_REASON_PREFIX):
+				action = "rejection_reason"
+				remark = remark[len(REJECTION_REASON_PREFIX) :].strip()
 			if remark:
 				entries.append(
 					{
-						"action": "comment",
+						"action": action,
 						"state": None,
 						"user": user,
 						"timestamp": c.creation,

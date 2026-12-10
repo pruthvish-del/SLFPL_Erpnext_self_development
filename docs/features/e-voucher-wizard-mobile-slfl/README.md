@@ -3,10 +3,10 @@ type: redmine-readme
 project: SLFL ERPNext
 subject: E-Voucher Wizard + Mobile view for SLFL
 story_key: e-voucher-wizard-mobile-slfl
-generated_at: 2026-12-08T16:38:30+05:30
+generated_at: 2026-12-08T17:06:59+05:30
 story_type: feature
 attachments:
-  - file: e-voucher-wizard-mobile-slfl_20261208-1638__ev_e2e_api_test.py
+  - file: e-voucher-wizard-mobile-slfl_20261208-1706__ev_e2e_api_test.py
     description: Rolled-back end-to-end API test (create → send → approve) used on slfpl.local
 ---
 
@@ -19,7 +19,8 @@ SLCPL already had an E-Voucher Desk Wizard and a Desk-based mobile view in the `
 same. The front end and its APIs were ported into SLFL's app `slfl_erp_self_development`
 (GitHub `pruthvish-del/SLFPL_Erpnext_self_development`). The E-Voucher doctypes, workflow and roles stay in
 `slcpl_erpnext_app`, which the SLFL site already runs, so no backend logic changed. Installed and tested on
-`slfpl.local`; PR #2 merged into `develop`; PR #3 `develop → preprod` open.
+`slfpl.local`; PRs #2 and #4 merged into `develop`, PR #3 merged into `preprod`; PR #5 (`develop → preprod`,
+brings the Frappe Cloud fix) open.
 
 ## 2. Requirement
 | # | Requirement | Source | Status |
@@ -28,7 +29,8 @@ same. The front end and its APIs were ported into SLFL's app `slfl_erp_self_deve
 | R2 | Same E-Voucher Mobile view (Desk page) on SLFL | Akshath | Done |
 | R3 | Built inside the SLFL self-dev app (zip `SLFPL_Erpnext_self_development-main.zip` = GitHub repo main) | Akshath | Done |
 | R4 | Commit to a new `develop` branch on GitHub | Akshath | Done (PR #2 merged) |
-| R5 | New `preprod` branch and PR `develop → preprod` | Akshath | Done (PR #3 open) |
+| R5 | New `preprod` branch and PR `develop → preprod` | Akshath | Done (PR #3 merged, PR #5 open) |
+| R6 | App installable on Frappe Cloud (error: no `[tool.bench.frappe-dependencies]`) | Akshath | Done in develop (PR #4); reaches preprod with PR #5 |
 
 Added during development: PR checks (CI, Linters) had to pass, which needed CI-config and lint fixes (see §3, §5).
 
@@ -43,6 +45,7 @@ Added during development: PR checks (CI, Linters) had to pass, which needed CI-c
 | `before_install` guard: need `slcpl_erpnext_app`, refuse if `slc_self_dev` installed | No guard | Doctypes come from slcpl; both apps ship the same Pages | 2026-12-08 |
 | Drop `required_apps`; skip slcpl check when env `CI` is set | Add erpnext to CI | CI site is bare Frappe and can't get private slcpl_erpnext_app | 2026-12-08 |
 | Branch flow develop → preprod → main, branches created from `main` | Commit straight to main/test | Same flow as slc_self_dev (Akshath) | 2026-12-08 |
+| Declare frappe / erpnext `>=15.0.0,<16.0.0` in `[tool.bench.frappe-dependencies]` | — | Frappe Cloud requires it; same as slc_self_dev / hrms; bench only warns if erpnext is missing, so CI unaffected | 2026-12-08 |
 | Replay-guard cache read left unchanged | Add `expires=True` | Parity with slc_self_dev; real retries are new requests and work | 2026-12-08 |
 
 ## 4. Logic & Workflow
@@ -71,6 +74,7 @@ Flow: `Sender opens wizard/mobile → pick branch → fill voucher → Send → 
 | `install.py` | Python | New | Install guard |
 | `.../page/bulk_milestone_update/*.py, *.js` | Existing page | Format only | Pass Linters (ruff UP038, prettier) |
 | `.github/workflows/ci.yml` | CI | Edit | `mariadb-client`, Frappe version-15, Python 3.11, `skip-ssl` |
+| `pyproject.toml` | Packaging | Edit | `[tool.bench.frappe-dependencies]` for Frappe Cloud |
 | `.semgrepignore`, `.gitignore` | Repo | New / edit | Skip `docs/` in semgrep; ignore `public/dist` |
 | Whitelisted E-Voucher APIs | Python | Type hints | Required by Frappe semgrep rules; checked at runtime |
 
@@ -95,20 +99,23 @@ No fixtures, patches, scheduler jobs or secrets.
 | `before_install` without slcpl / with `CI=true` | slfpl.local | Blocked / passes | As expected | PASS |
 | Browser test of wizard + mobile page | slfpl.local (port 8004), Akshath | Works | Works | PASS |
 | PR #2 checks (CI Server, Linters, Dependency check) | GitHub Actions, commit 84a70bf | Green | Green | PASS |
+| PR #4 checks (pyproject fix) | GitHub Actions, commit 5e0cb29 | Green | Green | PASS |
+| Frappe Cloud install from preprod | Frappe Cloud | Installs | Not confirmed (needs PR #5) | — |
 
 ## 8. Known Limitations & Open Items
 - SLFL master data not ready (approvers, item flag, user roles) — vouchers can't be sent until set up.
 - Wizard review rules are stricter than the slcpl workflow: only the assigned approver, never own voucher.
 - Replay guard misses repeats within the same request/process (cache read without `expires=True`); real retries work. Same as slc_self_dev.
-- PR #3 `develop → preprod` to merge, pre-prod test, then `preprod → main`.
+- PR #5 `develop → preprod` to merge (carries the Frappe Cloud fix), then pre-prod deploy/test, then `preprod → main`.
+- Bulk Milestone (AI-001) seems already installed on SLFL sites (doctype dated 2026-07-31), so deploy = update + migrate. Do not uninstall to roll back (would remove Bulk Milestone); redeploy the previous commit instead.
 - Phone-size click-through as separate 13A and 13B users not confirmed.
 
 ## 9. Status
 | Item | Value |
 |---|---|
-| Branch | `feature/AI-002-e-voucher-wizard-mobile` → `develop` (merged) → `preprod` (PR open) |
-| Commits | 75eadd9, 0dd42c1, 5ecd65a, c74d4c5, df37227, 84a70bf; merge cc40dbe |
-| PR | #2 (merged into develop), #3 (develop → preprod, open) |
+| Branch | `feature/AI-002-e-voucher-wizard-mobile` and `bugfix/AI-003-frappe-cloud-frappe-dependencies` → `develop` → `preprod` |
+| Commits | 75eadd9, 0dd42c1, 5ecd65a, c74d4c5, df37227, 84a70bf (merge cc40dbe); 5e0cb29 (merge a94d187); preprod merge cb3ebc6 |
+| PR | #2, #4 merged into develop; #3 merged into preprod; #5 develop → preprod open |
 | Version | 0.1.0-beta (unchanged) |
 | Deployed to | slfpl.local (local bench). Pre-prod / production: Not confirmed |
 
@@ -116,5 +123,7 @@ No fixtures, patches, scheduler jobs or secrets.
 - Repo: https://github.com/pruthvish-del/SLFPL_Erpnext_self_development
 - PR #2: https://github.com/pruthvish-del/SLFPL_Erpnext_self_development/pull/2
 - PR #3: https://github.com/pruthvish-del/SLFPL_Erpnext_self_development/pull/3
+- PR #4: https://github.com/pruthvish-del/SLFPL_Erpnext_self_development/pull/4
+- PR #5: https://github.com/pruthvish-del/SLFPL_Erpnext_self_development/pull/5
 - Source feature in slc_self_dev (SLCPL): `e-voucher-wizard-slcpl-compat`, `e-voucher-desk-mobile-view`, `e-voucher-review-tile-filters`
 - Attachment: rolled-back e2e API test script
