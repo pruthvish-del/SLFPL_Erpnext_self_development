@@ -127,46 +127,111 @@ try:
 	check("my stats", bool(call(P + "e_voucher_dashboard_api.get_voucher_stats", kind="mine")))
 	check("sender cannot review own", not call(W + "can_review_e_voucher", voucher=ev).get("allowed"))
 	check("profile", bool(call(P + "e_voucher_profile_api.get_my_profile")))
-	r3 = call(W + "create_e_voucher", payload=json.dumps(payload), action="send", request_id=str(uuid.uuid4()))
+	r3 = call(
+		W + "create_e_voucher", payload=json.dumps(payload), action="send", request_id=str(uuid.uuid4())
+	)
 	ev2 = r3["name"]
-	r4 = call(W + "create_e_voucher", payload=json.dumps(payload), action="send", request_id=str(uuid.uuid4()))
+	r4 = call(
+		W + "create_e_voucher", payload=json.dumps(payload), action="send", request_id=str(uuid.uuid4())
+	)
 	ev3 = r4["name"]
-	ln = call(P + "e_voucher_dashboard_api.get_link_display_names", values=json.dumps({"employee": emp, "admin_log": payload_al, "bogus": "x"}))
+	ln = call(
+		P + "e_voucher_dashboard_api.get_link_display_names",
+		values=json.dumps({"employee": emp, "admin_log": payload_al, "bogus": "x"}),
+	)
 	check("wizard link names hidden without master permission", not any(ln.values()), str(ln))
 	frappe.set_user("Administrator")
-	ln = call(P + "e_voucher_dashboard_api.get_link_display_names", values={"employee": emp, "admin_log": payload_al, "bogus": "x"})
+	ln = call(
+		P + "e_voucher_dashboard_api.get_link_display_names",
+		values={"employee": emp, "admin_log": payload_al, "bogus": "x"},
+	)
 	frappe.set_user(snd)
-	check("wizard link names", ln.get("employee_name") == frappe.db.get_value("Supplier", emp, "supplier_name") and ln.get("admin_log_name") == frappe.db.get_value("Administrative Log", payload_al, "description"), str(ln))
+	check(
+		"wizard link names",
+		ln.get("employee_name") == frappe.db.get_value("Supplier", emp, "supplier_name")
+		and ln.get("admin_log_name") == frappe.db.get_value("Administrative Log", payload_al, "description"),
+		str(ln),
+	)
 	# ---- approver
 	frappe.set_user(apr)
 	reason = "Bill missing <b>GST</b> & date\nPlease re-upload"
 	mod = frappe.db.get_value("E-Voucher", ev, "modified")
 	try:
-		call(W + "submit_review_decision", voucher=ev, decision="Reject", modified=str(mod), request_id=str(uuid.uuid4()), reason="x" * 1001)
+		call(
+			W + "submit_review_decision",
+			voucher=ev,
+			decision="Reject",
+			modified=str(mod),
+			request_id=str(uuid.uuid4()),
+			reason="x" * 1001,
+		)
 		check("too-long reason refused", False)
 	except frappe.ValidationError as e:
 		check("too-long reason refused", True, str(e)[:80])
 	frappe.clear_messages()
-	d = call(W + "submit_review_decision", voucher=ev, decision="Reject", modified=str(mod), request_id=str(uuid.uuid4()), reason="  " + reason + "  ")
+	d = call(
+		W + "submit_review_decision",
+		voucher=ev,
+		decision="Reject",
+		modified=str(mod),
+		request_id=str(uuid.uuid4()),
+		reason="  " + reason + "  ",
+	)
 	check("rejected", d["workflow_state"] == "Rejected", str(d))
-	cm = frappe.get_all("Comment", filters={"reference_doctype": "E-Voucher", "reference_name": ev, "comment_type": "Comment"}, fields=["content", "owner"])
+	cm = frappe.get_all(
+		"Comment",
+		filters={"reference_doctype": "E-Voucher", "reference_name": ev, "comment_type": "Comment"},
+		fields=["content", "owner"],
+	)
 	check("one comment by approver", len(cm) == 1 and cm[0].owner == apr, str(cm))
 	print("   stored:", cm and cm[0].content)
 	# reject without reason
 	mod2 = frappe.db.get_value("E-Voucher", ev2, "modified")
-	call(W + "submit_review_decision", voucher=ev2, decision="Reject", modified=str(mod2), request_id=str(uuid.uuid4()), reason="   ")
-	check("no comment when blank", not frappe.db.exists("Comment", {"reference_doctype": "E-Voucher", "reference_name": ev2, "comment_type": "Comment"}))
+	call(
+		W + "submit_review_decision",
+		voucher=ev2,
+		decision="Reject",
+		modified=str(mod2),
+		request_id=str(uuid.uuid4()),
+		reason="   ",
+	)
+	check(
+		"no comment when blank",
+		not frappe.db.exists(
+			"Comment", {"reference_doctype": "E-Voucher", "reference_name": ev2, "comment_type": "Comment"}
+		),
+	)
 	# approve ignores reason
 	mod3 = frappe.db.get_value("E-Voucher", ev3, "modified")
-	call(W + "submit_review_decision", voucher=ev3, decision="Approve", modified=str(mod3), request_id=str(uuid.uuid4()), reason="should be ignored")
-	check("approve ignores reason", not frappe.db.exists("Comment", {"reference_doctype": "E-Voucher", "reference_name": ev3, "comment_type": "Comment"}))
+	call(
+		W + "submit_review_decision",
+		voucher=ev3,
+		decision="Approve",
+		modified=str(mod3),
+		request_id=str(uuid.uuid4()),
+		reason="should be ignored",
+	)
+	check(
+		"approve ignores reason",
+		not frappe.db.exists(
+			"Comment", {"reference_doctype": "E-Voucher", "reference_name": ev3, "comment_type": "Comment"}
+		),
+	)
 	# ---- sender sees it
 	frappe.set_user(snd)
 	tl = call(P + "e_voucher_dashboard_api.get_e_voucher_timeline", voucher=ev)
 	rr = [e for e in tl if e["action"] == "rejection_reason"]
-	check("sender timeline has reason", len(rr) == 1 and rr[0]["remark"] == reason, json.dumps([(e["action"], e["remark"]) for e in tl]))
+	check(
+		"sender timeline has reason",
+		len(rr) == 1 and rr[0]["remark"] == reason,
+		json.dumps([(e["action"], e["remark"]) for e in tl]),
+	)
 	dn = call(P + "e_voucher_dashboard_api.get_e_voucher_display_names", voucher=ev)
-	check("display names incl admin log", dn.get("admin_log_name") and dn.get("employee_name") and "project_name" in dn, str(dn))
+	check(
+		"display names incl admin log",
+		dn.get("admin_log_name") and dn.get("employee_name") and "project_name" in dn,
+		str(dn),
+	)
 except Exception:
 	import traceback
 
