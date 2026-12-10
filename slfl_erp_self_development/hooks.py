@@ -6,7 +6,11 @@ app_email = "suresh.kumar@siddharthalogistics.com"
 app_license = "mit"
 app_version = "0.1.0-beta"
 
-fixtures = [{"dt": "Client Script", "filters": [["dt", "=", "Shipment 3PL"]]}]
+fixtures = [
+	{"dt": "Client Script", "filters": [["dt", "=", "Shipment 3PL"]]},
+	# Task Flow Tracker: the count cards on the Task Flow workspace
+	{"dt": "Number Card", "filters": [["name", "like", "TFT %"]]},
+]
 
 # Apps
 # ------------------
@@ -160,6 +164,13 @@ doc_events = {
 
 # Scheduled Tasks
 # ---------------
+
+scheduler_events = {
+	"daily": [
+		# Task Flow Tracker: keep Days Left counting down on open projects
+		"slfl_erp_self_development.slfl_erp_self_development.doctype.task_flow_tracker.task_flow_tracker.refresh_days_left",
+	],
+}
 
 # scheduler_events = {
 # 	"all": [
