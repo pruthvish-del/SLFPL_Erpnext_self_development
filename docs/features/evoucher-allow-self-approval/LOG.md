@@ -29,8 +29,10 @@ the mobile page alike.
 - 2026-12-10 TEST: PR #8 CI — Frappe Linter FAIL (ruff RUF005 + ruff-format on artifacts/ev_self_approval_test.py; local check had only covered the app folder). Fixed; `ruff check .` and `ruff format --check .` on the whole repo pass; test still 12/12. Server + Vulnerable Dependency Check PASS.
 - 2026-12-10 ARTIFACT: Self-approval API test — artifacts/ev_self_approval_test.py
 
+- 2026-12-10 COMMIT: PR #8 merged into develop by user (merge 825c8e6, 2026-12-10). PR #9 develop → preprod opened: https://github.com/pruthvish-del/SLFPL_Erpnext_self_development/pull/9
+
 ## Open items
-- PR #8 review/merge (user merges), then develop → preprod → deploy to Frappe Cloud preprod (migrate creates the 13D role) and test there.
+- PR #9 develop → preprod (user merges), then → deploy to Frappe Cloud preprod (migrate creates the 13D role) and test there.
 - Decide which higher-management users get 13D (local + cloud preprod), then assign.
 - Desk form Approver dropdown still lists the user's own record (blocked on save with a message); optional client-side filter later.
 - Existing pending vouchers where a non-13D creator is their own approver can't be decided by them; reassign the approver.

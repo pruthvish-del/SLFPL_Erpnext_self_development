@@ -1,0 +1,36 @@
+# Changelog
+
+All notable changes to `slfl_erp_self_development` are listed here.
+Versions follow [Semantic Versioning](https://semver.org/): MAJOR.MINOR.PATCH.
+Release flow: feature branch → `develop` → `preprod` → `main`; each release on `main` is tagged `vX.Y.Z`.
+
+## [1.0.0] - 2026-12-10
+
+First production release of the SLFL self-development app. Supports Frappe / ERPNext v15.
+
+### Added
+- **E-Voucher Desk Wizard and mobile page** (AI-002): step-by-step E-Voucher creation
+  (company and branch, expense type, claimant, allocation, expenses, approver and review),
+  a mobile E-Voucher page with My Vouchers / To Review lists, approver bell notifications,
+  profile, and approve/reject from the phone.
+- **E-Voucher names and rejection reason** (AI-005): linked IDs shown with their names;
+  approvers can give an optional reason when rejecting, shown in the voucher timeline.
+- **Task Flow Tracker** (AI-004): project tracker doctype, board and workspace with count cards.
+- **E-Voucher self-approval for higher management** (AI-006): new role
+  **13D-Evoucher Self Approve**. Only holders may pick themselves as approver and approve or
+  reject a voucher they created or claim for; enforced on the Desk form, the Wizard and mobile.
+
+### Fixed
+- Declare supported Frappe/ERPNext versions in `pyproject.toml` so Frappe Cloud accepts the app (AI-003).
+- Semgrep findings: type hints on whitelisted E-Voucher APIs.
+- CI: Python 3.11 for Frappe v15, MariaDB client without SSL, pre-commit formatting.
+
+### Upgrade notes
+- Run `bench migrate` after deploying: it creates the 13D-Evoucher Self Approve role and the
+  Task Flow Tracker doctypes/workspace, and loads the new E-Voucher validate hook.
+- Assign 13D only to the users who may self-approve.
+- Do not install `slc_self_dev` on the same site (both ship the same E-Voucher pages).
+
+## [0.1.0-beta]
+
+- Bulk Milestone Update wizard with audit log and navigation (AI-001).
