@@ -31,6 +31,7 @@ from slfl_erp_self_development.slfl_erp_self_development.e_voucher_rules import 
 	ITEM_TYPE_MAP,
 	REJECTION_REASON_MAX_LENGTH,
 	REJECTION_REASON_PREFIX,
+	can_self_approve,
 	check_approval_eligibility,
 	get_approval_block,
 )
@@ -527,8 +528,10 @@ def get_eligible_approvers(branch: str | None = None, total_amount: float | str 
 	)
 
 	result = []
+	# The user's own approver record is offered only to SELF_APPROVE_ROLE holders.
+	self_ok = can_self_approve()
 	for row in rows:
-		if row.approver_user == frappe.session.user:
+		if row.approver_user == frappe.session.user and not self_ok:
 			continue
 		threshold = flt(row.threshold_value)
 		eligible = threshold > 0 and threshold >= total_amount

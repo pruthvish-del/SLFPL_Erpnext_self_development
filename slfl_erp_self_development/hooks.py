@@ -10,6 +10,8 @@ fixtures = [
 	{"dt": "Client Script", "filters": [["dt", "=", "Shipment 3PL"]]},
 	# Task Flow Tracker: the count cards on the Task Flow workspace
 	{"dt": "Number Card", "filters": [["name", "like", "TFT %"]]},
+	# E-Voucher: who may approve their own vouchers
+	{"dt": "Role", "filters": [["name", "=", "13D-Evoucher Self Approve"]]},
 ]
 
 # Apps
@@ -151,6 +153,8 @@ before_install = "slfl_erp_self_development.install.before_install"
 doc_events = {
 	"E-Voucher": {
 		"on_change": "slfl_erp_self_development.slfl_erp_self_development.e_voucher_notifications.notify_on_workflow_change",
+		# Self-approval only for holders of 13D-Evoucher Self Approve (Desk form, wizard, mobile).
+		"validate": "slfl_erp_self_development.slfl_erp_self_development.e_voucher_rules.validate_self_approval",
 	},
 }
 

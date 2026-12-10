@@ -7,3 +7,5 @@ redmine_project: SLFL ERPNext
 | E-Voucher Wizard + Mobile view for SLFL | e-voucher-wizard-mobile-slfl | done | 2026-12-08 | 2026-12-08 | [README](e-voucher-wizard-mobile-slfl/README.md) |
 | Task Flow Tracker (project tracker, tree) | task-flow-tracker | active | 2026-12-08 | | |
 | E-Voucher names + rejection reason | evoucher-names-reject-reason | active | 2026-12-09 |  |  |
+| E-Voucher self-approval for higher management (13D role) | evoucher-allow-self-approval | active | 2026-12-10 |  |  |
+| Release v1.0.0 (first production release) | release-v1-0-0 | active | 2026-12-10 |  |  |
