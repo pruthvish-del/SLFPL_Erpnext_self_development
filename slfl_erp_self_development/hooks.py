@@ -6,11 +6,17 @@ app_email = "suresh.kumar@siddharthalogistics.com"
 app_license = "mit"
 app_version = "0.1.0-beta"
 
-fixtures = [{"dt": "Client Script", "filters": [["dt", "=", "Shipment 3PL"]]}]
+fixtures = [
+	{"dt": "Client Script", "filters": [["dt", "=", "Shipment 3PL"]]},
+	# Task Flow Tracker: the count cards on the Task Flow workspace
+	{"dt": "Number Card", "filters": [["name", "like", "TFT %"]]},
+]
 
 # Apps
 # ------------------
 
+# erpnext + slcpl_erpnext_app are checked in install.before_install (slcpl_erpnext_app is
+# private, so required_apps can't resolve it; the CI test site has neither).
 # required_apps = []
 
 # Each item in the list will be shown as an app in the apps page
@@ -85,7 +91,7 @@ fixtures = [{"dt": "Client Script", "filters": [["dt", "=", "Shipment 3PL"]]}]
 # Installation
 # ------------
 
-# before_install = "slfl_erp_self_development.install.before_install"
+before_install = "slfl_erp_self_development.install.before_install"
 # after_install = "slfl_erp_self_development.install.after_install"
 
 # Uninstallation
@@ -140,6 +146,14 @@ fixtures = [{"dt": "Client Script", "filters": [["dt", "=", "Shipment 3PL"]]}]
 # ---------------
 # Hook on document methods and events
 
+# E-Voucher (doctype from slcpl_erpnext_app): in-app Notification Log alerts when its workflow state
+# changes. Only adds notifications; never blocks the save (failures are logged and swallowed).
+doc_events = {
+	"E-Voucher": {
+		"on_change": "slfl_erp_self_development.slfl_erp_self_development.e_voucher_notifications.notify_on_workflow_change",
+	},
+}
+
 # doc_events = {
 # 	"*": {
 # 		"on_update": "method",
@@ -150,6 +164,13 @@ fixtures = [{"dt": "Client Script", "filters": [["dt", "=", "Shipment 3PL"]]}]
 
 # Scheduled Tasks
 # ---------------
+
+scheduler_events = {
+	"daily": [
+		# Task Flow Tracker: keep Days Left counting down on open projects
+		"slfl_erp_self_development.slfl_erp_self_development.doctype.task_flow_tracker.task_flow_tracker.refresh_days_left",
+	],
+}
 
 # scheduler_events = {
 # 	"all": [

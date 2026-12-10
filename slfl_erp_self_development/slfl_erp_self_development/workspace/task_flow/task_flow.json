@@ -1,0 +1,74 @@
+{
+ "doctype": "Workspace",
+ "name": "Task Flow",
+ "label": "Task Flow",
+ "title": "Task Flow",
+ "module": "SLFL ERP Self Development",
+ "public": 1,
+ "icon": "list",
+ "is_hidden": 0,
+ "content": "[{\"id\": \"tft_h1\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Summary</b></span>\", \"col\": 12}}, {\"id\": \"tft_nc0\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Total\", \"col\": 3}}, {\"id\": \"tft_nc1\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Not Started\", \"col\": 3}}, {\"id\": \"tft_nc2\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"In Progress\", \"col\": 3}}, {\"id\": \"tft_nc3\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"On Hold\", \"col\": 3}}, {\"id\": \"tft_nc4\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Blocked\", \"col\": 3}}, {\"id\": \"tft_nc5\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Completed\", \"col\": 3}}, {\"id\": \"tft_nc6\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Overdue\", \"col\": 3}}, {\"id\": \"tft_sp\", \"type\": \"spacer\", \"data\": {\"col\": 12}}, {\"id\": \"tft_h2\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Projects</b></span>\", \"col\": 12}}, {\"id\": \"tft_sc0\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Task Flow Board\", \"col\": 3}}, {\"id\": \"tft_sc1\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Task Flow List\", \"col\": 3}}, {\"id\": \"tft_sc2\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Task Flow Tree\", \"col\": 3}}]",
+ "number_cards": [
+  {
+   "number_card_name": "TFT Total",
+   "label": "Total"
+  },
+  {
+   "number_card_name": "TFT Not Started",
+   "label": "Not Started"
+  },
+  {
+   "number_card_name": "TFT In Progress",
+   "label": "In Progress"
+  },
+  {
+   "number_card_name": "TFT On Hold",
+   "label": "On Hold"
+  },
+  {
+   "number_card_name": "TFT Blocked",
+   "label": "Blocked"
+  },
+  {
+   "number_card_name": "TFT Completed",
+   "label": "Completed"
+  },
+  {
+   "number_card_name": "TFT Overdue",
+   "label": "Overdue"
+  }
+ ],
+ "shortcuts": [
+  {
+   "type": "Page",
+   "link_to": "task-flow-board",
+   "label": "Task Flow Board",
+   "color": "Grey"
+  },
+  {
+   "type": "DocType",
+   "link_to": "Task Flow Tracker",
+   "label": "Task Flow List",
+   "doc_view": "List",
+   "color": "Grey"
+  },
+  {
+   "type": "URL",
+   "url": "/app/task-flow-tracker/view/tree",
+   "label": "Task Flow Tree",
+   "color": "Grey"
+  }
+ ],
+ "creation": "2026-12-08 16:00:00.000000",
+ "modified": "2026-12-08 18:00:00.000000",
+ "modified_by": "Administrator",
+ "owner": "Administrator",
+ "for_user": "",
+ "parent_page": "",
+ "sequence_id": 0,
+ "charts": [],
+ "links": [],
+ "quick_lists": [],
+ "custom_blocks": [],
+ "roles": []
+}
