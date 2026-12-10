@@ -23,11 +23,15 @@ the mobile page alike.
 - 2026-12-10 LOGIC: can_self_approve(user) = Administrator or has 13D. get_eligible_approvers lists the user's own record only for 13D. get_approval_block restores own_voucher (creator) and claimant blocks for non-13D. validate_self_approval (E-Voucher validate): (1) on new / approver or employee change, an approver who is the creator or claimant must hold 13D, else "X cannot be the approver of their own E-Voucher"; (2) on leaving "Sent for Approval", a creator/claimant acting user must hold 13D, else "You cannot approve or reject your own E-Voucher".
 - 2026-12-10 CHANGE: e_voucher_rules.py (SELF_APPROVE_ROLE, PENDING_STATE, can_self_approve, get_claimant_email, validate_self_approval, role-gated blocks), page/e_voucher_wizard/api.py (role-gated self-skip), hooks.py (Role fixture filter + E-Voucher validate doc_event), fixtures/role.json (13D-Evoucher Self Approve, desk access), new_voucher.js (comment). Role created on slfpl.local.
 - 2026-12-10 TEST: slfpl.local, artifacts/ev_self_approval_test.py rewritten for the role model, all rolled back: 13D user sees + approves own voucher; non-13D: own record hidden, wizard + Desk insert refuse self as approver, claimant can't be approver, review blocked on own voucher, Desk apply_workflow Approve refused; normal sender→approver flow works — 12/12 PASS (after bench clear-cache so the new hook loads). Regression ev_e2e_api_test.py 17/17 PASS. ruff check/format PASS.
+- 2026-12-10 COMMIT: 738691d feat(e-voucher): self-approval only for 13D-Evoucher Self Approve — branch feature/AI-006-evoucher-self-approval (off origin/develop), pushed 2026-12-10; PR #8 into develop: https://github.com/pruthvish-del/SLFPL_Erpnext_self_development/pull/8
+- 2026-12-10 TEST: slfpl.local, user browser test on port 8004 as abhishek@ (given 13D 22:17): Wizard showed only Pruthvish — FAIL, cause: the 8004 dev server was started 12:03 with --noreload, so it still ran the pre-change code. Restarted (`bench --site slfpl.local serve --port 8004 --noreload`, log logs/serve-8004.log).
+- 2026-12-10 TEST: slfpl.local port 8004, browser, Wizard as abhishek@ (13D), ₹1,000: approver list shows Abhishek Pandey (EV-APR-00001) and Pruthvish — PASS.
+- 2026-12-10 TEST: PR #8 CI — Frappe Linter FAIL (ruff RUF005 + ruff-format on artifacts/ev_self_approval_test.py; local check had only covered the app folder). Fixed; `ruff check .` and `ruff format --check .` on the whole repo pass; test still 12/12. Server + Vulnerable Dependency Check PASS.
 - 2026-12-10 ARTIFACT: Self-approval API test — artifacts/ev_self_approval_test.py
 
 ## Open items
-- Commit, PR into develop, then preprod → deploy to Frappe Cloud preprod (migrate creates the 13D role) and test there.
+- PR #8 review/merge (user merges), then develop → preprod → deploy to Frappe Cloud preprod (migrate creates the 13D role) and test there.
 - Decide which higher-management users get 13D (local + cloud preprod), then assign.
 - Desk form Approver dropdown still lists the user's own record (blocked on save with a message); optional client-side filter later.
 - Existing pending vouchers where a non-13D creator is their own approver can't be decided by them; reassign the approver.
-- Browser check of Wizard + mobile approver dropdown and Approve on own voucher.
+- Browser check: mobile approver dropdown, Approve on own voucher, and a non-13D user (own record hidden / save refused).

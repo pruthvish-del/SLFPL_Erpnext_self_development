@@ -3,6 +3,7 @@ on the wizard/mobile APIs and on the plain Desk path (insert + apply_workflow). 
 
 Run from bench root: env/bin/python -I <this file> [site]   (default slfpl.local)
 """
+
 import json
 import os
 import sys
@@ -49,53 +50,109 @@ try:
 	check("role 13D exists", frappe.db.exists("Role", SELF_ROLE))
 
 	def mkuser(email, roles):
-		u = frappe.get_doc({"doctype": "User", "email": email, "first_name": email.split("@")[0],
-		                    "send_welcome_email": 0, "user_type": "System User"}).insert(ignore_permissions=True)
+		u = frappe.get_doc(
+			{
+				"doctype": "User",
+				"email": email,
+				"first_name": email.split("@")[0],
+				"send_welcome_email": 0,
+				"user_type": "System User",
+			}
+		).insert(ignore_permissions=True)
 		u.add_roles(*roles)
 		frappe.defaults.set_user_default("company", CO, u.name)
 		return u.name
 
 	def mkapprover(user, name):
-		return frappe.get_doc({"doctype": "E-Voucher Approver", "approver_user": user, "approver_name": name,
-		                       "branch": BR, "threshold_value": 100000}).insert(ignore_permissions=True).name
+		return (
+			frappe.get_doc(
+				{
+					"doctype": "E-Voucher Approver",
+					"approver_user": user,
+					"approver_name": name,
+					"branch": BR,
+					"threshold_value": 100000,
+				}
+			)
+			.insert(ignore_permissions=True)
+			.name
+		)
 
 	def permit(user, approvers):
 		for a in approvers:
-			frappe.get_doc({"doctype": "User Permission", "user": user, "allow": "E-Voucher Approver",
-			                "for_value": a, "applicable_for": "E-Voucher", "apply_to_all_doctypes": 0}).insert(
-				ignore_permissions=True)
+			frappe.get_doc(
+				{
+					"doctype": "User Permission",
+					"user": user,
+					"allow": "E-Voucher Approver",
+					"for_value": a,
+					"applicable_for": "E-Voucher",
+					"apply_to_all_doctypes": 0,
+				}
+			).insert(ignore_permissions=True)
 
 	base = ["13A-Evoucher Create", "13B-Evoucher Approve", "Employee"]
-	mgr = mkuser("evtest.mgr@example.com", base + [SELF_ROLE])      # higher management
-	appr = mkuser("evtest.appr@example.com", base)                   # ordinary approver
+	mgr = mkuser("evtest.mgr@example.com", [*base, SELF_ROLE])  # higher management
+	appr = mkuser("evtest.appr@example.com", base)  # ordinary approver
 	sender = mkuser("evtest.sender@example.com", ["13A-Evoucher Create", "Employee"])
 	a_mgr, a_appr = mkapprover(mgr, "EV Test Manager"), mkapprover(appr, "EV Test Approver")
 	permit(mgr, [a_mgr, a_appr])
 	permit(appr, [a_appr, a_mgr])
 	permit(sender, [a_mgr, a_appr])
 
-	item = frappe.db.get_value("Item", {"custom_item_type": "Administrative", "disabled": 0,
-	                                    "custom_from__to_date": 0, "custom_from__to_location": 0}, "name")
+	item = frappe.db.get_value(
+		"Item",
+		{
+			"custom_item_type": "Administrative",
+			"disabled": 0,
+			"custom_from__to_date": 0,
+			"custom_from__to_location": 0,
+		},
+		"name",
+	)
 	frappe.db.set_value("Item", item, "custom_applicable_for_evoucher", 1)
-	emp = frappe.db.get_value("Supplier", {"custom_active_for_transaction": 1, "supplier_group": "Employee"},
-	                          "name") or frappe.db.get_value("Supplier", {"custom_active_for_transaction": 1}, "name")
+	emp = frappe.db.get_value(
+		"Supplier", {"custom_active_for_transaction": 1, "supplier_group": "Employee"}, "name"
+	) or frappe.db.get_value("Supplier", {"custom_active_for_transaction": 1}, "name")
 	emp2 = frappe.db.get_value("Supplier", {"custom_active_for_transaction": 1, "name": ["!=", emp]}, "name")
 	frappe.db.set_value("Supplier", emp, "email_id", "nobody@example.com")
 	al = frappe.db.get_value("Administrative Log", {"branch": BR, "custom_active_for_transaction": 1}, "name")
 
 	def payload(approver, employee=emp):
-		return {"branch": BR, "order_type": "Administrative", "admin_log": al, "employee": employee,
-		        "approver": approver, "expense_details": [{"item_code": item, "expense_date": today(),
-		        "amount": 500, "description": "self-approval test", "admin_log": al}]}
+		return {
+			"branch": BR,
+			"order_type": "Administrative",
+			"admin_log": al,
+			"employee": employee,
+			"approver": approver,
+			"expense_details": [
+				{
+					"item_code": item,
+					"expense_date": today(),
+					"amount": 500,
+					"description": "self-approval test",
+					"admin_log": al,
+				}
+			],
+		}
 
 	def wiz_create(approver, employee=emp):
-		return call(W + "create_e_voucher", payload=json.dumps(payload(approver, employee)), action="send",
-		            request_id=str(uuid.uuid4()))["name"]
+		return call(
+			W + "create_e_voucher",
+			payload=json.dumps(payload(approver, employee)),
+			action="send",
+			request_id=str(uuid.uuid4()),
+		)["name"]
 
 	def wiz_approve(ev):
 		mod = frappe.db.get_value("E-Voucher", ev, "modified")
-		call(W + "submit_review_decision", voucher=ev, decision="Approve", modified=str(mod),
-		     request_id=str(uuid.uuid4()))
+		call(
+			W + "submit_review_decision",
+			voucher=ev,
+			decision="Approve",
+			modified=str(mod),
+			request_id=str(uuid.uuid4()),
+		)
 		return frappe.db.get_value("E-Voucher", ev, ["workflow_state", "docstatus"], as_dict=True)
 
 	def approvers_for(user):
@@ -119,7 +176,11 @@ try:
 	frappe.set_user(appr)
 	doc = frappe.get_doc({"doctype": "E-Voucher", "company": CO, **payload(a_appr)})
 	e = raises(lambda: doc.insert())
-	check("no 13D: Desk form refuses self as approver", e is not None and "own E-Voucher" in str(e), repr(e)[:120])
+	check(
+		"no 13D: Desk form refuses self as approver",
+		e is not None and "own E-Voucher" in str(e),
+		repr(e)[:120],
+	)
 
 	# claimant = ordinary approver, voucher created by someone else
 	frappe.set_user("Administrator")
@@ -134,10 +195,18 @@ try:
 	ev2 = wiz_create(a_mgr)  # allowed: approver is someone else
 	frappe.db.set_value("E-Voucher", ev2, "approver", a_appr, update_modified=False)  # simulate legacy data
 	cr = call(W + "can_review_e_voucher", voucher=ev2)
-	check("no 13D: review blocked on own voucher", not cr.get("allowed") and cr.get("reason") == "own_voucher", str(cr))
+	check(
+		"no 13D: review blocked on own voucher",
+		not cr.get("allowed") and cr.get("reason") == "own_voucher",
+		str(cr),
+	)
 	d = frappe.get_doc("E-Voucher", ev2)
 	e = raises(lambda: apply_workflow(d, "Approve"))
-	check("no 13D: Desk workflow Approve on own voucher refused", e is not None and "own E-Voucher" in str(e), repr(e)[:120])
+	check(
+		"no 13D: Desk workflow Approve on own voucher refused",
+		e is not None and "own E-Voucher" in str(e),
+		repr(e)[:120],
+	)
 
 	# ---- normal flow unaffected: sender -> ordinary approver
 	frappe.set_user(sender)
