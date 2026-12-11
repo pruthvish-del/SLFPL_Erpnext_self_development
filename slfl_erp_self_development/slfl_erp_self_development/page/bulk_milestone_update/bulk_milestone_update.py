@@ -206,7 +206,7 @@ def _resolve_field_updates(field_values):
 
 
 @frappe.whitelist()
-def validate_milestone_upload(file_url):
+def validate_milestone_upload(file_url: str):
 	frappe.has_permission("Shipment 3PL", ptype="write", throw=True)
 	rows = _get_file_rows(file_url)
 	order, parsed_by_shipment, duplicate_shipments = _build_row_dicts(rows)
@@ -460,7 +460,7 @@ def _create_audit_log(file_url, results):
 
 
 @frappe.whitelist()
-def apply_milestone_update(file_url, accepted_shipments):
+def apply_milestone_update(file_url: str, accepted_shipments: str | list):
 	frappe.has_permission("Shipment 3PL", ptype="write", throw=True)
 	if isinstance(accepted_shipments, str):
 		accepted_shipments = frappe.parse_json(accepted_shipments)
