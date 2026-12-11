@@ -4,6 +4,16 @@ All notable changes to `slfl_erp_self_development` are listed here.
 Versions follow [Semantic Versioning](https://semver.org/): MAJOR.MINOR.PATCH.
 Release flow: feature branch → `develop` → `preprod` → `main`; each release on `main` is tagged `vX.Y.Z`.
 
+## [Unreleased]
+
+### Changed
+- **Task Flow Tracker renamed to Process Improvement Project** (AI-007): DocType
+  `Process Improvement Project` (`/app/process-improvement-project`, IDs `PIP-###`),
+  page **Process Improvement Board** (`/app/process-improvement-board`), workspace
+  **Process Improvement**, count cards `PIP …`. The milestone child table keeps its name.
+  A migrate patch removes the old DocType, page, workspace and `TFT …` cards; it stops
+  without deleting anything if a site has Task Flow Tracker records.
+
 ## [1.0.0] - 2026-12-10
 
 First production release of the SLFL self-development app. Supports Frappe / ERPNext v15.

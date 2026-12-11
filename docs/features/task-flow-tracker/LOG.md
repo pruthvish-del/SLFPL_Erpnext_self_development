@@ -66,6 +66,7 @@ with count cards.
   - Tests 11/11 on preprod.local and slfpl.local; pre-commit clean.
   - On slfpl.local the 3 records' free-text owners (TFT-001/002 "Akshath", TFT-003 "Sristi") match no user, so they were cleared and need re-assigning.
 - 2026-12-10 CHANGE: Project Description is now a Text Editor field (rich text) on the form and in the board's Edit dialog; the column widened from text to longtext. Its changes show in the update history as "Project Description updated". The existing plain-text values needed no conversion. Migrated on preprod.local and slfpl.local; tests 11/11 on both.
+- 2026-12-10 COMMIT: 32b9a20 feat: Task Flow Tracker — branch feature/AI-004-task-flow-tracker (stacked on AI-005) — PR pruthvish-del/SLFPL_Erpnext_self_development#7 into develop (merge #6 first).
 
 ## Open items
 - [ ] Browser click-through (board edits, card → list, overdue colour, non-admin access).

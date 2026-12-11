@@ -1,7 +1,7 @@
 {
  "actions": [],
  "allow_import": 1,
- "autoname": "TFT-.###",
+ "autoname": "PIP-.###",
  "creation": "2026-12-08 16:00:00.000000",
  "description": "Canofy ongoing project tracker: one record per project, arranged as a tree (parent / sub-projects).",
  "doctype": "DocType",
@@ -10,7 +10,7 @@
   "project_name",
   "client_internal",
   "client_name",
-  "parent_task_flow_tracker",
+  "parent_process_improvement_project",
   "is_group",
   "column_break_main",
   "project_type",
@@ -62,10 +62,10 @@
    "fieldtype": "Data"
   },
   {
-   "fieldname": "parent_task_flow_tracker",
+   "fieldname": "parent_process_improvement_project",
    "label": "Parent Project",
    "fieldtype": "Link",
-   "options": "Task Flow Tracker",
+   "options": "Process Improvement Project",
    "ignore_user_permissions": 1,
    "in_standard_filter": 1,
    "description": "Leave empty for a top-level project. Only projects with Is Group ticked can be parents."
@@ -239,7 +239,7 @@
    "fieldname": "old_parent",
    "label": "Old Parent",
    "fieldtype": "Link",
-   "options": "Task Flow Tracker",
+   "options": "Process Improvement Project",
    "hidden": 1,
    "read_only": 1
   }
@@ -249,9 +249,9 @@
  "modified": "2026-12-10 00:54:16.816995",
  "modified_by": "Administrator",
  "module": "SLFL ERP Self Development",
- "name": "Task Flow Tracker",
+ "name": "Process Improvement Project",
  "naming_rule": "Expression (old style)",
- "nsm_parent_field": "parent_task_flow_tracker",
+ "nsm_parent_field": "parent_process_improvement_project",
  "owner": "Administrator",
  "permissions": [
   {
