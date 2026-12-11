@@ -32,5 +32,7 @@ Task Flow Tracker becomes Process Improvement Project, in both SLCPL and SLFL ap
   record gets PIP-001; board API and workspace shortcuts work (rolled back). ruff clean; SLFL
   board JS prettier-formatted (v2.7.1, as CI).
 
+- 2026-12-11 COMMIT: 267b6c9 "feat: rename Task Flow Tracker to Process Improvement Project" — branch feature/AI-007-process-improvement-rename — PR pruthvish-del/SLFPL_Erpnext_self_development#14 into develop; CI green (Linter, Server, Dependency Check).
+
 ## Open items
 - …

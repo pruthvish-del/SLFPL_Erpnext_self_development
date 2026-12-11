@@ -18,5 +18,13 @@ release, with a proper version number, changelog, git tag and GitHub release.
 - 2026-12-10 COMMIT: #12 develop → preprod (59bd46b) and #13 preprod → main (f7c80af) merged by user. main verified: __version__ 1.0.0, 13D role fixture, CHANGELOG; main == develop.
 - 2026-12-10 COMMIT: annotated tag v1.0.0 on f7c80af pushed; GitHub release published from the CHANGELOG 1.0.0 section: https://github.com/pruthvish-del/SLFPL_Erpnext_self_development/releases/tag/v1.0.0
 
+- 2026-12-11 DECISION: Next release v1.1.0 = Process Improvement rename only (Akshath; the
+  "milestones not mandatory" fix goes in a later release). Same flow as 1.0.0:
+  release/v1.1.0 -> develop -> preprod -> main, merged in that order; tag v1.1.0 on the main
+  merge commit; GitHub release from the CHANGELOG section.
+- 2026-12-11 CHANGE: release/v1.1.0 — __version__ 1.0.0 -> 1.1.0; CHANGELOG "Unreleased" ->
+  [1.1.0] - 2026-12-11 with upgrade notes (migrate stops if Task Flow records exist; old
+  /app/task-flow-* links stop working).
+
 ## Open items
 - Deploy main to production (Frappe Cloud) + `bench migrate`; assign 13D.
