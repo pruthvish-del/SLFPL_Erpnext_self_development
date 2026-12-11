@@ -8,8 +8,8 @@ app_version = "0.1.0-beta"
 
 fixtures = [
 	{"dt": "Client Script", "filters": [["dt", "=", "Shipment 3PL"]]},
-	# Task Flow Tracker: the count cards on the Task Flow workspace
-	{"dt": "Number Card", "filters": [["name", "like", "TFT %"]]},
+	# Process Improvement Project: the count cards on the Process Improvement workspace
+	{"dt": "Number Card", "filters": [["name", "like", "PIP %"]]},
 	# E-Voucher: who may approve their own vouchers
 	{"dt": "Role", "filters": [["name", "=", "13D-Evoucher Self Approve"]]},
 ]
@@ -171,8 +171,8 @@ doc_events = {
 
 scheduler_events = {
 	"daily": [
-		# Task Flow Tracker: keep Days Left counting down on open projects
-		"slfl_erp_self_development.slfl_erp_self_development.doctype.task_flow_tracker.task_flow_tracker.refresh_days_left",
+		# Process Improvement Project: keep Days Left counting down on open projects
+		"slfl_erp_self_development.slfl_erp_self_development.doctype.process_improvement_project.process_improvement_project.refresh_days_left",
 	],
 }
 
