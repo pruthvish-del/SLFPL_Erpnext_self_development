@@ -2,10 +2,10 @@
 # For license information, please see license.txt
 
 """
-API for the Task Flow Board page (/app/task-flow-board).
+API for the Process Improvement Board page (/app/process-improvement-board).
 
 Every read goes through frappe.get_list / has_permission, and every change goes through
-Document.save(), so the Task Flow Tracker's own rules (Days Left, parent must be a group,
+Document.save(), so the Process Improvement Project's own rules (Days Left, parent must be a group,
 Redmine Epic number only) and Track Changes apply exactly as they do on the normal form.
 """
 
@@ -17,7 +17,7 @@ import frappe
 from frappe import _
 from frappe.utils import cint, escape_html, get_fullname, strip_html_tags
 
-DOCTYPE = "Task Flow Tracker"
+DOCTYPE = "Process Improvement Project"
 
 BOARD_FIELDS = [
 	"name",
@@ -33,7 +33,7 @@ BOARD_FIELDS = [
 	"actual_hours",
 	"action_pending",
 	"redmine_epic",
-	"parent_task_flow_tracker",
+	"parent_process_improvement_project",
 	"is_group",
 ]
 
@@ -56,7 +56,7 @@ EDITABLE_FIELDS = {
 	"remarks",
 	"deployment_feedback",
 	"is_group",
-	"parent_task_flow_tracker",
+	"parent_process_improvement_project",
 }
 
 

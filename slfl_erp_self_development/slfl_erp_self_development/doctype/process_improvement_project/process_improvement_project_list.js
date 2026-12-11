@@ -3,7 +3,7 @@
 
 // Status colours as in the original Excel tracker; Days Left red when overdue,
 // blank when there is no Due Date or the project is Completed.
-const TASK_FLOW_STATUS_COLOURS = {
+const PROCESS_IMPROVEMENT_STATUS_COLOURS = {
 	"Not Started": "gray",
 	"Requirements Updated": "purple",
 	"In Progress": "blue",
@@ -14,13 +14,13 @@ const TASK_FLOW_STATUS_COLOURS = {
 	Completed: "green",
 };
 
-frappe.listview_settings["Task Flow Tracker"] = {
+frappe.listview_settings["Process Improvement Project"] = {
 	add_fields: ["status", "due_date", "days_left", "redmine_epic"],
 	get_indicator(doc) {
 		if (!doc.status) return [__("No Status"), "light-gray", "status,is,not set"];
 		return [
 			__(doc.status),
-			TASK_FLOW_STATUS_COLOURS[doc.status] || "gray",
+			PROCESS_IMPROVEMENT_STATUS_COLOURS[doc.status] || "gray",
 			"status,=," + doc.status,
 		];
 	},

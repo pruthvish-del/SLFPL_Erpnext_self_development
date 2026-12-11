@@ -1,0 +1,74 @@
+{
+ "doctype": "Workspace",
+ "name": "Process Improvement",
+ "label": "Process Improvement",
+ "title": "Process Improvement",
+ "module": "SLFL ERP Self Development",
+ "public": 1,
+ "icon": "list",
+ "is_hidden": 0,
+ "content": "[{\"id\": \"pip_h1\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Summary</b></span>\", \"col\": 12}}, {\"id\": \"pip_nc0\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Total\", \"col\": 3}}, {\"id\": \"pip_nc1\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Not Started\", \"col\": 3}}, {\"id\": \"pip_nc2\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"In Progress\", \"col\": 3}}, {\"id\": \"pip_nc3\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"On Hold\", \"col\": 3}}, {\"id\": \"pip_nc4\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Blocked\", \"col\": 3}}, {\"id\": \"pip_nc5\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Completed\", \"col\": 3}}, {\"id\": \"pip_nc6\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Overdue\", \"col\": 3}}, {\"id\": \"pip_sp\", \"type\": \"spacer\", \"data\": {\"col\": 12}}, {\"id\": \"pip_h2\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Projects</b></span>\", \"col\": 12}}, {\"id\": \"pip_sc0\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Process Improvement Board\", \"col\": 3}}, {\"id\": \"pip_sc1\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Process Improvement List\", \"col\": 3}}, {\"id\": \"pip_sc2\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Process Improvement Tree\", \"col\": 3}}]",
+ "number_cards": [
+  {
+   "number_card_name": "PIP Total",
+   "label": "Total"
+  },
+  {
+   "number_card_name": "PIP Not Started",
+   "label": "Not Started"
+  },
+  {
+   "number_card_name": "PIP In Progress",
+   "label": "In Progress"
+  },
+  {
+   "number_card_name": "PIP On Hold",
+   "label": "On Hold"
+  },
+  {
+   "number_card_name": "PIP Blocked",
+   "label": "Blocked"
+  },
+  {
+   "number_card_name": "PIP Completed",
+   "label": "Completed"
+  },
+  {
+   "number_card_name": "PIP Overdue",
+   "label": "Overdue"
+  }
+ ],
+ "shortcuts": [
+  {
+   "type": "Page",
+   "link_to": "process-improvement-board",
+   "label": "Process Improvement Board",
+   "color": "Grey"
+  },
+  {
+   "type": "DocType",
+   "link_to": "Process Improvement Project",
+   "label": "Process Improvement List",
+   "doc_view": "List",
+   "color": "Grey"
+  },
+  {
+   "type": "URL",
+   "url": "/app/process-improvement-project/view/tree",
+   "label": "Process Improvement Tree",
+   "color": "Grey"
+  }
+ ],
+ "creation": "2026-12-08 16:00:00.000000",
+ "modified": "2026-12-08 18:00:00.000000",
+ "modified_by": "Administrator",
+ "owner": "Administrator",
+ "for_user": "",
+ "parent_page": "",
+ "sequence_id": 0,
+ "charts": [],
+ "links": [],
+ "quick_lists": [],
+ "custom_blocks": [],
+ "roles": []
+}

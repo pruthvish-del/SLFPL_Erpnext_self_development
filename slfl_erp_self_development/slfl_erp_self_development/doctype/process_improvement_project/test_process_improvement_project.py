@@ -5,18 +5,18 @@ import frappe
 from frappe.tests.utils import FrappeTestCase
 from frappe.utils import add_days, today
 
-from slfl_erp_self_development.slfl_erp_self_development.doctype.task_flow_tracker.task_flow_tracker import (
+from slfl_erp_self_development.slfl_erp_self_development.doctype.process_improvement_project.process_improvement_project import (
 	refresh_days_left,
 )
 
-DOCTYPE = "Task Flow Tracker"
+DOCTYPE = "Process Improvement Project"
 
 
 def make_project(**kwargs):
 	return frappe.get_doc({"doctype": DOCTYPE, "project_name": "_Test Project", **kwargs}).insert()
 
 
-class TestTaskFlowTracker(FrappeTestCase):
+class TestProcessImprovementProject(FrappeTestCase):
 	def test_days_left(self):
 		project = make_project(status="In Progress", due_date=add_days(today(), 5))
 		self.assertEqual(project.days_left, 5)
@@ -42,16 +42,16 @@ class TestTaskFlowTracker(FrappeTestCase):
 
 	def test_tree_rules(self):
 		parent = make_project(is_group=1)
-		child = make_project(parent_task_flow_tracker=parent.name)
+		child = make_project(parent_process_improvement_project=parent.name)
 		self.assertIn(
 			child.name, frappe.get_all(DOCTYPE, {"name": ["descendants of", parent.name]}, pluck="name")
 		)
 
 		# a project that isn't a group can't be a parent
-		self.assertRaises(frappe.ValidationError, make_project, parent_task_flow_tracker=child.name)
+		self.assertRaises(frappe.ValidationError, make_project, parent_process_improvement_project=child.name)
 
 		# a project can't be its own parent
-		parent.parent_task_flow_tracker = parent.name
+		parent.parent_process_improvement_project = parent.name
 		self.assertRaises(frappe.ValidationError, parent.save)
 		parent.reload()
 
@@ -61,11 +61,11 @@ class TestTaskFlowTracker(FrappeTestCase):
 		self.assertRaises(frappe.ValidationError, parent.save)
 
 
-class TestTaskFlowBoardAPI(FrappeTestCase):
-	"""page/task_flow_board/api.py: the board saves through the real document."""
+class TestProcessImprovementBoardAPI(FrappeTestCase):
+	"""page/process_improvement_board/api.py: the board saves through the real document."""
 
 	def test_set_value_saves_through_document(self):
-		from slfl_erp_self_development.slfl_erp_self_development.page.task_flow_board import api
+		from slfl_erp_self_development.slfl_erp_self_development.page.process_improvement_board import api
 
 		project = make_project(status="In Progress")
 		row = api.set_value(project.name, "due_date", add_days(today(), -2))
@@ -74,14 +74,14 @@ class TestTaskFlowBoardAPI(FrappeTestCase):
 		self.assertEqual(row.redmine_epic, "281")
 
 	def test_refuses_fields_not_on_the_board(self):
-		from slfl_erp_self_development.slfl_erp_self_development.page.task_flow_board import api
+		from slfl_erp_self_development.slfl_erp_self_development.page.process_improvement_board import api
 
 		project = make_project()
 		self.assertRaises(frappe.ValidationError, api.set_value, project.name, "days_left", 5)
 		self.assertRaises(frappe.ValidationError, api.set_value, project.name, "owner", "x@example.com")
 
 	def test_needs_write_permission(self):
-		from slfl_erp_self_development.slfl_erp_self_development.page.task_flow_board import api
+		from slfl_erp_self_development.slfl_erp_self_development.page.process_improvement_board import api
 
 		project = make_project()
 		frappe.set_user("Guest")
@@ -91,7 +91,7 @@ class TestTaskFlowBoardAPI(FrappeTestCase):
 			frappe.set_user("Administrator")
 
 	def test_updates_and_history(self):
-		from slfl_erp_self_development.slfl_erp_self_development.page.task_flow_board import api
+		from slfl_erp_self_development.slfl_erp_self_development.page.process_improvement_board import api
 
 		project = make_project(status="Not Started")
 		# Frappe skips Track Changes (Version) while tests run; switch that off for this save only.
@@ -109,16 +109,16 @@ class TestTaskFlowBoardAPI(FrappeTestCase):
 		self.assertRaises(frappe.ValidationError, api.add_update, project.name, "   ")
 
 	def test_get_board(self):
-		from slfl_erp_self_development.slfl_erp_self_development.page.task_flow_board import api
+		from slfl_erp_self_development.slfl_erp_self_development.page.process_improvement_board import api
 
 		parent = make_project(is_group=1)
-		make_project(parent_task_flow_tracker=parent.name)
+		make_project(parent_process_improvement_project=parent.name)
 		board = api.get_board()
 		self.assertTrue(board["can_write"])
 		self.assertIn(parent.name, [r.name for r in board["rows"]])
 
 	def test_new_statuses_and_deployment_feedback(self):
-		from slfl_erp_self_development.slfl_erp_self_development.page.task_flow_board import api
+		from slfl_erp_self_development.slfl_erp_self_development.page.process_improvement_board import api
 
 		project = make_project(status="Requirements Updated")
 		for status in ("Under Testing", "Deployed to Production"):
@@ -131,7 +131,7 @@ class TestTaskFlowBoardAPI(FrappeTestCase):
 		self.assertEqual(frappe.get_meta(DOCTYPE).get_field("project_name").fieldtype, "Data")
 
 	def test_owner_effort_milestones(self):
-		from slfl_erp_self_development.slfl_erp_self_development.page.task_flow_board import api
+		from slfl_erp_self_development.slfl_erp_self_development.page.process_improvement_board import api
 
 		meta = frappe.get_meta(DOCTYPE)
 		self.assertIsNone(meta.get_field("percent_complete"))

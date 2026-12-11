@@ -5,6 +5,6 @@ from frappe.model.document import Document
 
 
 class TaskFlowMilestone(Document):
-	"""One milestone row of a Task Flow Tracker project (validated by the parent)."""
+	"""One milestone row of a Process Improvement Project (validated by the parent)."""
 
 	pass

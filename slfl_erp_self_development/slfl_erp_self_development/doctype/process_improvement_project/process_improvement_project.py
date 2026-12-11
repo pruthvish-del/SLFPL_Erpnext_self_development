@@ -6,14 +6,14 @@ from frappe import _
 from frappe.utils import date_diff, flt, today
 from frappe.utils.nestedset import NestedSet
 
-DOCTYPE = "Task Flow Tracker"
+DOCTYPE = "Process Improvement Project"
 
 
-class TaskFlowTracker(NestedSet):
+class ProcessImprovementProject(NestedSet):
 	"""One project in the tracker. Projects form a tree: a project with Is Group ticked
 	can have sub-projects, which point to it through Parent Project."""
 
-	nsm_parent_field = "parent_task_flow_tracker"
+	nsm_parent_field = "parent_process_improvement_project"
 
 	def validate(self):
 		self.validate_parent()
@@ -58,7 +58,7 @@ class TaskFlowTracker(NestedSet):
 				row.completed_on = None
 
 	def validate_parent(self):
-		parent = self.parent_task_flow_tracker
+		parent = self.parent_process_improvement_project
 		if not parent:
 			return
 		if parent == self.name:
