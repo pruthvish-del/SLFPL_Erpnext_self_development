@@ -10,3 +10,4 @@ redmine_project: SLFL ERPNext
 | E-Voucher self-approval for higher management (13D role) | evoucher-allow-self-approval | active | 2026-12-10 |  |  |
 | Release v1.0.0 (first production release) | release-v1-0-0 | active | 2026-12-10 |  |  |
 | Rename Task Flow Tracker to Process Improvement Project | process-improvement-rename | active | 2026-12-11 | | |
+| SLFL review fixes before first production install (v1.1.1) | slfl-review-fixes | active | 2026-12-11 | | |
