@@ -8,9 +8,9 @@
  "modified": "2026-12-08 18:00:00.000000",
  "modified_by": "Administrator",
  "module": "SLFL ERP Self Development",
- "name": "task-flow-board",
+ "name": "process-improvement-board",
  "owner": "Administrator",
- "page_name": "task-flow-board",
+ "page_name": "process-improvement-board",
  "roles": [
   {
    "role": "System Manager"
@@ -20,5 +20,5 @@
  "standard": "Yes",
  "style": null,
  "system_page": 0,
- "title": "Task Flow Board"
+ "title": "Process Improvement Board"
 }

@@ -1,14 +1,15 @@
 // Copyright (c) 2026, canofy_technologies and contributors
 // For license information, please see license.txt
 
-// Task Flow Board (/app/task-flow-board)
-// One page to keep the Task Flow Tracker up to date when the list is long:
+// Process Improvement Board (/app/process-improvement-board)
+// One page to keep the Process Improvement Project up to date when the list is long:
 // key columns only (more under "Columns"), edits saved in place, filters and search,
 // parent / sub-project tree collapsed by default, and an Edit dialog with every field
-// plus the project's update history. All saves go through page/task_flow_board/api.py,
-// which saves the real Task Flow Tracker record (same rules and Track Changes as the form).
+// plus the project's update history. All saves go through page/process_improvement_board/api.py,
+// which saves the real Process Improvement Project record (same rules and Track Changes as the form).
 
-const TFB_API = "slfl_erp_self_development.slfl_erp_self_development.page.task_flow_board.api.";
+const TFB_API =
+	"slfl_erp_self_development.slfl_erp_self_development.page.process_improvement_board.api.";
 const TFB_REDMINE = "https://redmine.canofytech.com/issues/";
 const TFB_STATUSES = [
 	"Not Started",
@@ -41,7 +42,7 @@ const TFB_COLS = [
 	{ key: "action", label: __("Action pending"), on: false },
 	{ key: "redmine", label: __("Redmine Epic"), on: false },
 ];
-// board column key -> Task Flow Tracker fieldname
+// board column key -> Process Improvement Project fieldname
 const TFB_FIELD = {
 	status: "status",
 	owner: "project_owner",
@@ -51,20 +52,20 @@ const TFB_FIELD = {
 	redmine: "redmine_epic",
 };
 
-frappe.pages["task-flow-board"].on_page_load = function (wrapper) {
+frappe.pages["process-improvement-board"].on_page_load = function (wrapper) {
 	const page = frappe.ui.make_app_page({
 		parent: wrapper,
-		title: __("Task Flow Board"),
+		title: __("Process Improvement Board"),
 		single_column: true,
 	});
-	wrapper.task_flow_board = new TaskFlowBoard(page);
+	wrapper.process_improvement_board = new ProcessImprovementBoard(page);
 };
 
-frappe.pages["task-flow-board"].on_page_show = function (wrapper) {
-	if (wrapper.task_flow_board) wrapper.task_flow_board.load();
+frappe.pages["process-improvement-board"].on_page_show = function (wrapper) {
+	if (wrapper.process_improvement_board) wrapper.process_improvement_board.load();
 };
 
-class TaskFlowBoard {
+class ProcessImprovementBoard {
 	constructor(page) {
 		this.page = page;
 		this.rows = [];
@@ -77,19 +78,19 @@ class TaskFlowBoard {
 		this.sort = "attention";
 		this.search = "";
 		this.lastChange = null;
-		this.storeKey = "task_flow_board:" + frappe.session.user;
+		this.storeKey = "process_improvement_board:" + frappe.session.user;
 
 		page.set_primary_action(
 			__("Add Project"),
-			() => frappe.new_doc("Task Flow Tracker"),
+			() => frappe.new_doc("Process Improvement Project"),
 			"add"
 		);
 		page.set_secondary_action(__("Refresh"), () => this.load(), "refresh");
-		page.add_menu_item(__("Task Flow List"), () =>
-			frappe.set_route("List", "Task Flow Tracker")
+		page.add_menu_item(__("Process Improvement List"), () =>
+			frappe.set_route("List", "Process Improvement Project")
 		);
-		page.add_menu_item(__("Task Flow Tree"), () =>
-			frappe.set_route("Tree", "Task Flow Tracker")
+		page.add_menu_item(__("Process Improvement Tree"), () =>
+			frappe.set_route("Tree", "Process Improvement Project")
 		);
 
 		this.make();
@@ -105,7 +106,7 @@ class TaskFlowBoard {
 					<div class="tfb-tabs" role="tablist"></div>
 					<span class="tfb-grow"></span>
 					<input type="search" class="tfb-field tfb-search" placeholder="${__(
-						"Search name or TFT-…"
+						"Search name or PIP-…"
 					)}" aria-label="${__("Search projects")}">
 					<select class="tfb-field tfb-owner" aria-label="${__("Owner")}"></select>
 					<select class="tfb-field tfb-sort" aria-label="${__("Sort")}">
@@ -187,7 +188,7 @@ class TaskFlowBoard {
 			if (pick && pick.open && !pick.contains(e.target)) pick.open = false;
 		});
 		$(document).on("keydown.tfb", (e) => {
-			if (frappe.get_route_str() !== "task-flow-board") return;
+			if (frappe.get_route_str() !== "process-improvement-board") return;
 			const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
 			if (e.key === "/" && !typing && !$(".modal.show").length) {
 				e.preventDefault();
@@ -220,8 +221,11 @@ class TaskFlowBoard {
 		this.children = {};
 		rows.forEach((p) => (this.byId[p.name] = p));
 		rows.forEach((p) => {
-			if (p.parent_task_flow_tracker && this.byId[p.parent_task_flow_tracker]) {
-				(this.children[p.parent_task_flow_tracker] ||= []).push(p.name);
+			if (
+				p.parent_process_improvement_project &&
+				this.byId[p.parent_process_improvement_project]
+			) {
+				(this.children[p.parent_process_improvement_project] ||= []).push(p.name);
 			}
 		});
 	}
@@ -415,9 +419,13 @@ class TaskFlowBoard {
 		const shown = new Set(hits);
 		hits.forEach((id) => {
 			let p = this.byId[id];
-			while (p && p.parent_task_flow_tracker && this.byId[p.parent_task_flow_tracker]) {
-				shown.add(p.parent_task_flow_tracker);
-				p = this.byId[p.parent_task_flow_tracker];
+			while (
+				p &&
+				p.parent_process_improvement_project &&
+				this.byId[p.parent_process_improvement_project]
+			) {
+				shown.add(p.parent_process_improvement_project);
+				p = this.byId[p.parent_process_improvement_project];
 			}
 		});
 		const out = [];
@@ -435,7 +443,9 @@ class TaskFlowBoard {
 		walk(
 			this.rows
 				.filter(
-					(p) => !p.parent_task_flow_tracker || !this.byId[p.parent_task_flow_tracker]
+					(p) =>
+						!p.parent_process_improvement_project ||
+						!this.byId[p.parent_process_improvement_project]
 				)
 				.map((p) => p.name),
 			0
@@ -767,15 +777,15 @@ class TaskFlowBoard {
 				},
 				{ fieldname: "cb2", fieldtype: "Column Break" },
 				{
-					fieldname: "parent_task_flow_tracker",
+					fieldname: "parent_process_improvement_project",
 					label: __("Parent Project"),
 					fieldtype: "Link",
-					options: "Task Flow Tracker",
+					options: "Process Improvement Project",
 					read_only: ro,
 					get_query: () => ({
 						filters: [
-							["Task Flow Tracker", "is_group", "=", 1],
-							["Task Flow Tracker", "name", "!=", doc.name],
+							["Process Improvement Project", "is_group", "=", 1],
+							["Process Improvement Project", "name", "!=", doc.name],
 						],
 					}),
 				},
@@ -838,7 +848,7 @@ class TaskFlowBoard {
 			secondary_action_label: __("Open full form"),
 			secondary_action: () => {
 				d.hide();
-				frappe.set_route("Form", "Task Flow Tracker", doc.name);
+				frappe.set_route("Form", "Process Improvement Project", doc.name);
 			},
 		});
 		const values = {};
@@ -900,7 +910,7 @@ class TaskFlowBoard {
 						)
 						.join("")}</tbody></table>`
 				: `<div class="text-muted">${__("No milestones yet.")}</div>`) +
-				`<a href="/app/task-flow-tracker/${encodeURIComponent(
+				`<a href="/app/process-improvement-project/${encodeURIComponent(
 					doc.name
 				)}" class="tfb-ms-edit">${__("Add or edit milestones on the full form")} →</a>`
 		);
