@@ -162,6 +162,15 @@ class TestProcessImprovementBoardAPI(FrappeTestCase):
 		self.assertEqual(row.next_milestone, "Dev")  # earliest due date among open ones
 		self.assertEqual(row.actual_hours, 12.5)
 		self.assertEqual(len(api.get_project(project.name)["milestones"]), 4)
+		# a Done milestone set back to Pending stays Pending and loses its date
+		project.milestones[0].status = "Pending"
+		project.save()
+		self.assertEqual(project.milestones[0].status, "Pending")
+		self.assertIsNone(project.milestones[0].completed_on)
+		# ...and a new date marks it Done again
+		project.milestones[0].completed_on = today()
+		project.save()
+		self.assertEqual(project.milestones[0].status, "Done")
 
 		row = api.set_values(project.name, {"estimated_hours": 20, "project_owner": "Administrator"})
 		self.assertEqual(row.estimated_hours, 20)

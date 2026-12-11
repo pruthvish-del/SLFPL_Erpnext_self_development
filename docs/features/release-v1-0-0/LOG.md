@@ -26,5 +26,11 @@ release, with a proper version number, changelog, git tag and GitHub release.
   [1.1.0] - 2026-12-11 with upgrade notes (migrate stops if Task Flow records exist; old
   /app/task-flow-* links stop working).
 
+- 2026-12-11 COMMIT: v1.1.0 — 5a3d685 chore(release) via PR #16 -> develop, #17 develop -> preprod,
+  #18 preprod -> main (merge 3f7c628), merged in the right order by Akshath. main verified:
+  __version__ 1.1.0. Annotated tag v1.1.0 on 3f7c628 pushed; GitHub release "v1.1.0 — Process
+  Improvement Project" published from the CHANGELOG section (Latest):
+  https://github.com/pruthvish-del/SLFPL_Erpnext_self_development/releases/tag/v1.1.0
+
 ## Open items
 - Deploy main to production (Frappe Cloud) + `bench migrate`; assign 13D.
