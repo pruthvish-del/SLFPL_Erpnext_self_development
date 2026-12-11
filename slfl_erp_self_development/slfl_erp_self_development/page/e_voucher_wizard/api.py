@@ -684,7 +684,9 @@ def _replayed_result(request_id):
 		"E-Voucher", existing, ["name", "workflow_state", "docstatus"], as_dict=True
 	)
 	if not existing_doc:
-		return None
+		# Recorded but not visible yet: the first request hasn't committed. Creating another
+		# voucher here would duplicate it, so ask the client to retry (same request_id).
+		frappe.throw(_("Your E-Voucher is still being saved. Please try again in a moment."))
 
 	return {
 		"name": existing_doc.name,
@@ -702,15 +704,23 @@ def create_e_voucher(payload: str | dict, action: str = "draft", request_id: str
 
 	# 0. Replay guard — one E-Voucher per (user, request_id) (design doc §4.5).
 	lock_name = _acquire_request_lock(request_id) if request_id else None
+	release_now = True
 	try:
 		if request_id:
 			replayed = _replayed_result(request_id)
 			if replayed:
 				return replayed
 
-		return _create_e_voucher(payload, action, request_id)
-	finally:
+		result = _create_e_voucher(payload, action, request_id)
 		if lock_name:
+			# Hold the lock until this request's transaction ends: a retry waiting on it then
+			# finds the committed voucher and replays it instead of creating a second one.
+			frappe.db.after_commit.add(lambda: _release_request_lock(lock_name))
+			frappe.db.after_rollback.add(lambda: _release_request_lock(lock_name))
+			release_now = False
+		return result
+	finally:
+		if lock_name and release_now:
 			_release_request_lock(lock_name)
 
 
@@ -771,7 +781,11 @@ def _create_e_voucher(payload, action, request_id):
 		raise
 
 	if request_id:
-		frappe.cache().set_value(_replay_key(request_id), doc.name, expires_in_sec=REQUEST_CACHE_TTL)
+		replay_key = _replay_key(request_id)
+		frappe.cache().set_value(replay_key, doc.name, expires_in_sec=REQUEST_CACHE_TTL)
+		# If the request is rolled back after this point the voucher never exists; forget it
+		# so a retry creates it rather than waiting on it.
+		frappe.db.after_rollback.add(lambda: frappe.cache().delete_value(replay_key))
 
 	return {
 		"name": doc.name,

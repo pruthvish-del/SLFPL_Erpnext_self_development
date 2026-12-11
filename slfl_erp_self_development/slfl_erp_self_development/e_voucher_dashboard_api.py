@@ -368,7 +368,8 @@ def get_e_voucher_timeline(voucher: str):
 	                review screen's approve/reject and Desk all go through it
 	  - "comment"   ordinary Desk comments on the voucher, shown as remarks
 	  - "rejection_reason"  the reason an approver gave when rejecting (a Comment that
-	                starts with REJECTION_REASON_PREFIX)
+	                starts with REJECTION_REASON_PREFIX, by a user who had rejected the
+	                voucher by then; from anyone else it stays an ordinary "comment")
 	Access is the voucher's normal read permission, as slcpl_erpnext_app grants it.
 	"""
 	if not voucher or not frappe.db.exists("E-Voucher", voucher):
@@ -388,6 +389,14 @@ def get_e_voucher_timeline(voucher: str):
 		fields=["comment_type", "content", "owner", "creation"],
 		order_by="creation asc",
 	)
+	# When each user first rejected this voucher. A prefixed comment counts as a rejection
+	# reason only from someone who had rejected it by then, so another user's ordinary comment
+	# starting with the prefix can't pose as the approver's reason.
+	rejected_at = {}
+	for c in comments:
+		if c.comment_type == "Workflow" and _comment_text(c.content) == "Rejected":
+			rejected_at.setdefault(c.owner, c.creation)
+
 	for c in comments:
 		# `owner` is set by the server from the session. Not `comment_email`/`comment_by`:
 		# frappe.desk.form.utils.add_comment stores those exactly as the caller sends them.
@@ -407,7 +416,11 @@ def get_e_voucher_timeline(voucher: str):
 			remark = _comment_text(c.content)
 			action = "comment"
 			# submit_review_decision saves the approver's rejection reason this way.
-			if remark.startswith(REJECTION_REASON_PREFIX):
+			if (
+				remark.startswith(REJECTION_REASON_PREFIX)
+				and user in rejected_at
+				and c.creation >= rejected_at[user]
+			):
 				action = "rejection_reason"
 				remark = remark[len(REJECTION_REASON_PREFIX) :].strip()
 			if remark:

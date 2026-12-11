@@ -33,6 +33,9 @@ def _validate_file_before_parse(file_doc):
 
 def _get_file_rows(file_url):
 	file_doc = frappe.get_doc("File", {"file_url": file_url})
+	# Only a file the user may read (their own upload, a public file, or one attached to a
+	# record they can read); otherwise any desk user could parse another user's private file.
+	file_doc.check_permission("read")
 	_validate_file_before_parse(file_doc)
 	filename = (file_doc.file_name or "").lower()
 
@@ -203,7 +206,8 @@ def _resolve_field_updates(field_values):
 
 
 @frappe.whitelist()
-def validate_milestone_upload(file_url):
+def validate_milestone_upload(file_url: str):
+	frappe.has_permission("Shipment 3PL", ptype="write", throw=True)
 	rows = _get_file_rows(file_url)
 	order, parsed_by_shipment, duplicate_shipments = _build_row_dicts(rows)
 
@@ -456,7 +460,8 @@ def _create_audit_log(file_url, results):
 
 
 @frappe.whitelist()
-def apply_milestone_update(file_url, accepted_shipments):
+def apply_milestone_update(file_url: str, accepted_shipments: str | list):
+	frappe.has_permission("Shipment 3PL", ptype="write", throw=True)
 	if isinstance(accepted_shipments, str):
 		accepted_shipments = frappe.parse_json(accepted_shipments)
 

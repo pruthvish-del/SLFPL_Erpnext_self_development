@@ -48,9 +48,15 @@ class ProcessImprovementProject(NestedSet):
 		"""Keep each milestone's Status and Completed On in step:
 		- a Completed On date on a Pending milestone marks it Done;
 		- Done without a date gets today's date;
-		- In Progress (reopened) clears the date."""
+		- In Progress or Pending (reopened from Done) clears the date."""
+		before = self.get_doc_before_save()
+		was_done = {r.name for r in (before.milestones if before else []) if r.status == "Done"}
 		for row in self.milestones:
-			if row.completed_on and row.status in (None, "", "Pending"):
+			if row.status in (None, "", "Pending") and row.name in was_done:
+				# Set back from Done to Pending: drop the date, or the rule below would
+				# immediately mark it Done again.
+				row.completed_on = None
+			elif row.completed_on and row.status in (None, "", "Pending"):
 				row.status = "Done"
 			elif row.status == "Done" and not row.completed_on:
 				row.completed_on = today()

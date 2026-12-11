@@ -4,6 +4,26 @@ All notable changes to `slfl_erp_self_development` are listed here.
 Versions follow [Semantic Versioning](https://semver.org/): MAJOR.MINOR.PATCH.
 Release flow: feature branch → `develop` → `preprod` → `main`; each release on `main` is tagged `vX.Y.Z`.
 
+## [1.1.1] - 2026-12-11
+
+Fixes found in the pre-release review of the sister app (slc_self_dev), ported before the first
+production install.
+
+### Fixed
+- **Bulk Milestone Update — file access (security):** the preview and apply calls only parse a
+  file the user may read, and need Shipment 3PL write permission up front. Before, any desk
+  user could parse another user's private CSV/XLSX by its URL.
+- **E-Voucher rejection reason:** a "Reason for rejection: …" comment counts as the reason only
+  from a user who rejected the voucher; anyone else's stays an ordinary remark.
+- **E-Voucher duplicate on retry:** the create request keeps its lock until it is committed, and a
+  retry whose voucher isn't committed yet is refused ("still being saved, try again") instead of
+  creating a second voucher.
+- **Process Improvement milestones:** a Done milestone can be set back to Pending (its date is
+  cleared).
+
+### Upgrade notes
+- No migrate patch and no schema change; `bench migrate` as usual.
+
 ## [1.1.0] - 2026-12-11
 
 ### Changed
