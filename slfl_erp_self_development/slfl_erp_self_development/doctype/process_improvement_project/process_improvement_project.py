@@ -20,6 +20,7 @@ class ProcessImprovementProject(NestedSet):
 		self.validate_redmine_epic()
 		self.validate_owner()
 		self.validate_effort()
+		self.clean_milestones()
 		self.update_milestones()
 		self.days_left = get_days_left(self.due_date, self.status)
 
@@ -43,6 +44,29 @@ class ProcessImprovementProject(NestedSet):
 		for fieldname in ("estimated_hours", "actual_hours"):
 			if flt(self.get(fieldname)) < 0:
 				frappe.throw(_("{0} can't be negative.").format(_(self.meta.get_label(fieldname))))
+
+	def clean_milestones(self):
+		"""Milestones are optional. A row left empty (no name, dates, remarks or progress) is
+		dropped, so an accidental blank row never blocks the save. A row with details but no
+		name is refused: the board and history show milestones by name."""
+		kept = []
+		for row in self.milestones:
+			row.milestone = (row.milestone or "").strip()
+			if row.milestone:
+				kept.append(row)
+			elif (
+				row.due_date
+				or row.completed_on
+				or (row.remarks or "").strip()
+				or row.status in ("In Progress", "Done")
+			):
+				frappe.throw(
+					_("Milestones row {0}: give the milestone a name, or clear the row.").format(row.idx)
+				)
+		if len(kept) != len(self.milestones):
+			self.set("milestones", kept)
+			for idx, row in enumerate(kept, start=1):
+				row.idx = idx
 
 	def update_milestones(self):
 		"""Keep each milestone's Status and Completed On in step:

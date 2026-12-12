@@ -32,6 +32,10 @@ race, a fake rejection reason and the milestone reopen rule. Released as v1.1.1.
   upload. All in rolled-back transactions. ruff clean.
 - 2026-12-11 ARTIFACT: review-fix test script — artifacts/ev_review_fixes_slfl.py
 
+- 2026-12-11 COMMIT: 9ce8e57 "fix: review fixes before first production install (v1.1.1)" + e18d22c "fix: type hints on Bulk Milestone whitelisted APIs (semgrep)" — branch fix/AI-008-review-fixes — PR pruthvish-del/SLFPL_Erpnext_self_development#19 into develop; CI green after adding the hints (semgrep flagged the two edited whitelisted functions).
+
+- 2026-12-11 COMMIT: v1.1.1 released — #19 -> develop, #20 develop -> preprod, #21 preprod -> main (merge b118786). Annotated tag v1.1.1 on b118786 pushed; GitHub release "v1.1.1 — Review fixes before first production install" (Latest): https://github.com/pruthvish-del/SLFPL_Erpnext_self_development/releases/tag/v1.1.1
+
 ## Open items
 - E-Voucher self-approval hook applies to all E-Voucher saves (Desk too): give
   13D-Evoucher Self Approve to anyone who self-approves today, before go-live.

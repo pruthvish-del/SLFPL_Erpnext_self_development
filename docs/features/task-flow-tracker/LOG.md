@@ -68,6 +68,20 @@ with count cards.
 - 2026-12-10 CHANGE: Project Description is now a Text Editor field (rich text) on the form and in the board's Edit dialog; the column widened from text to longtext. Its changes show in the update history as "Project Description updated". The existing plain-text values needed no conversion. Migrated on preprod.local and slfpl.local; tests 11/11 on both.
 - 2026-12-10 COMMIT: 32b9a20 feat: Task Flow Tracker — branch feature/AI-004-task-flow-tracker (stacked on AI-005) — PR pruthvish-del/SLFPL_Erpnext_self_development#7 into develop (merge #6 first).
 
+- 2026-12-12 DECISION: Milestones table must never block saving a project (Akshath: "Mile Stones Table
+  should not be mandatory"). Cause: the table itself was never required, but the child's Milestone
+  name was (reqd), and Frappe doesn't drop an empty grid row, so an accidental blank row (Status
+  defaults to Pending) blocked the save. Fix: Milestone name not required; the server drops empty
+  rows; a row with details (dates, remarks, In Progress/Done) but no name is refused with
+  "Milestones row N: give the milestone a name, or clear the row." (rejected: keep reqd — that is
+  the block; accept unnamed rows — the board and history show milestones by name).
+- 2026-12-12 CHANGE: task_flow_milestone.json (milestone not reqd, modified bumped);
+  process_improvement_project.py clean_milestones() before update_milestones(); new test
+  test_milestones_optional. Applied to the site with reload_doc.
+- 2026-12-12 TEST: slfpl.local: Process Improvement unit tests 12/12 OK (new test: no milestones;
+  blank rows dropped and named row kept with idx 1; unnamed row with a due date refused). ruff
+  clean. Not browser-tested.
+
 ## Open items
 - [ ] Browser click-through (board edits, card → list, overdue colour, non-admin access).
 - [ ] Owner as text vs User link; who edits vs views (System Manager only now).

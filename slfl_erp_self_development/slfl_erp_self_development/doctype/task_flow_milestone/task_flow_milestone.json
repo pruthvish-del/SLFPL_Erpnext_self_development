@@ -17,7 +17,6 @@
    "fieldname": "milestone",
    "fieldtype": "Data",
    "label": "Milestone",
-   "reqd": 1,
    "in_list_view": 1,
    "columns": 3
   },
@@ -55,7 +54,7 @@
  "index_web_pages_for_search": 0,
  "istable": 1,
  "links": [],
- "modified": "2026-12-09 23:47:30.603524",
+ "modified": "2026-12-12 10:00:00.000000",
  "modified_by": "Administrator",
  "module": "SLFL ERP Self Development",
  "name": "Task Flow Milestone",
