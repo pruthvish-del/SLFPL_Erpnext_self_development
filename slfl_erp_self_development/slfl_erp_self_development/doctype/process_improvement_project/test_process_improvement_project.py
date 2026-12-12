@@ -130,6 +130,19 @@ class TestProcessImprovementBoardAPI(FrappeTestCase):
 		# Project Name is now a one-line Data field (max 140 characters).
 		self.assertEqual(frappe.get_meta(DOCTYPE).get_field("project_name").fieldtype, "Data")
 
+	def test_milestones_optional(self):
+		# no milestones at all
+		self.assertEqual(len(make_project().milestones), 0)
+		# an empty row (status left at its default) is dropped; named rows are kept in order
+		project = make_project(
+			milestones=[{"milestone": ""}, {"milestone": "  Go-live  "}, {"status": "Pending"}]
+		)
+		self.assertEqual([m.milestone for m in project.milestones], ["Go-live"])
+		self.assertEqual(project.milestones[0].idx, 1)
+		# a row with details but no name is refused
+		with self.assertRaises(frappe.ValidationError):
+			make_project(milestones=[{"due_date": add_days(today(), 5)}])
+
 	def test_owner_effort_milestones(self):
 		from slfl_erp_self_development.slfl_erp_self_development.page.process_improvement_board import api
 
